@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -86,9 +87,12 @@ class PrayerNotificationService extends GetxService {
 
       const DarwinInitializationSettings darwinSettings =
           DarwinInitializationSettings(
-            requestAlertPermission: false,
-            requestBadgePermission: false,
-            requestSoundPermission: false,
+            requestAlertPermission: true,
+            requestBadgePermission: true,
+            requestSoundPermission: true,
+            defaultPresentAlert: true,
+            defaultPresentBadge: true,
+            defaultPresentSound: true,
           );
 
       const InitializationSettings initSettings = InitializationSettings(
@@ -141,25 +145,29 @@ class PrayerNotificationService extends GetxService {
   /// طلب أذونات الإشعارات للمستخدم بعد إقلاع الواجهة بشكل آمن (لتجنب كراش iOS عند التشغيل)
   Future<bool?> requestNotificationPermissions() async {
     try {
-      final androidPlugin = _notificationsPlugin
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >();
-      if (androidPlugin != null) {
-        await androidPlugin.requestNotificationsPermission();
-        await androidPlugin.requestExactAlarmsPermission();
+      if (Platform.isAndroid) {
+        final androidPlugin = _notificationsPlugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
+        if (androidPlugin != null) {
+          await androidPlugin.requestNotificationsPermission();
+          await androidPlugin.requestExactAlarmsPermission();
+        }
       }
 
-      final iosPlugin = _notificationsPlugin
-          .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin
-          >();
-      if (iosPlugin != null) {
-        return await iosPlugin.requestPermissions(
-          alert: true,
-          badge: true,
-          sound: true,
-        );
+      if (Platform.isIOS) {
+        final iosPlugin = _notificationsPlugin
+            .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin
+            >();
+        if (iosPlugin != null) {
+          return await iosPlugin.requestPermissions(
+            alert: true,
+            badge: true,
+            sound: true,
+          );
+        }
       }
     } catch (e) {
       debugPrint('Error requesting notification permissions: $e');
@@ -234,6 +242,10 @@ class PrayerNotificationService extends GetxService {
     int daysCount = 7,
   }) async {
     try {
+      if (Platform.isIOS) {
+        await requestNotificationPermissions();
+      }
+
       await cancelAllNotifications();
 
       final voice = AdhanVoiceModel.getById(adhanVoiceId);
@@ -310,6 +322,7 @@ class PrayerNotificationService extends GetxService {
                 presentAlert: true,
                 presentBadge: true,
                 presentSound: true,
+                interruptionLevel: InterruptionLevel.timeSensitive,
               ),
             ),
             uiLocalNotificationDateInterpretation:

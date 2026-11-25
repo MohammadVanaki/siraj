@@ -232,7 +232,7 @@ class HomePrayerBanner extends StatelessWidget {
                   const Gap(8),
                   Expanded(
                     child: Text(
-                      'الصلاة القادمة: $prayerLabel',
+                      'القادم: $prayerLabel',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

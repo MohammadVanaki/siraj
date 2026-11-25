@@ -257,7 +257,7 @@ class SahifaReaderPage extends GetView<SahifaReaderController> {
                       Icon(Icons.star_rounded, size: 14, color: primaryColor),
                       const Gap(8),
                       Text(
-                        'انتهى الدعاء المبارك بحمد الله',
+                        'انتهى الدعاء',
                         style: TextStyle(
                           fontSize: 12,
                           fontFamily: 'IBMPlexSansArabic',

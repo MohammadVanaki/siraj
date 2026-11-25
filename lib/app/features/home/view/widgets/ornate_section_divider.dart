@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
-/// ویجت اختصاصی جداکننده و کتیبه بخش‌های صفحه هوم (طرح کپسولی اسلیمی با امواج طلایی/رنگ تم)
+/// ویجت اختصاصی جداکننده و کتیبه بخش‌های صفحه هوم (طرح کپسولی شیک با خطوط ظریف و مینیمال)
 class OrnateSectionDivider extends StatelessWidget {
   final String title;
   final IconData icon;
@@ -33,7 +33,7 @@ class OrnateSectionDivider extends StatelessWidget {
         ? const Color(0xFF1E211E)
         : const Color(0xFFFDFBF7);
 
-    final capsuleBorder = brandColor.withAlpha(isDark ? 160 : 130);
+    final capsuleBorder = brandColor.withAlpha(isDark ? 100 : 70);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -43,19 +43,19 @@ class OrnateSectionDivider extends StatelessWidget {
           // عرض کپسول میانی با توجه به عرض صفحه‌نمایش
           final capsuleWidth = math.min(totalWidth * 0.82, 310.0);
           const capsuleHeight = 48.0;
-          const borderWidth = 1.25;
+          const borderWidth = 1.1;
 
           return SizedBox(
             width: totalWidth,
-            height: 56,
+            height: 52,
             child: Stack(
               clipBehavior: Clip.none,
               alignment: Alignment.center,
               children: [
-                // ۱. پس‌زمینه: امواج خطی شناور و تذهیب‌های بالا و پایین
+                // ۱. خطوط جداکننده افقی و ظریف در دو سمت کتیبه (بدون هاله‌های کدر و شلوغ)
                 Positioned.fill(
                   child: CustomPaint(
-                    painter: _OrnateWavesAndCrestPainter(
+                    painter: _CleanDividerLinesPainter(
                       color: brandColor,
                       capsuleWidth: capsuleWidth,
                       isDark: isDark,
@@ -76,7 +76,7 @@ class OrnateSectionDivider extends StatelessWidget {
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
-                            // ۱. پس‌زمینه و کادر کلی کپسول
+                            // ۱. پس‌زمینه و کادر کلی کپسول با سایه نرم و بدون هاله رنگی
                             Positioned.fill(
                               child: Container(
                                 decoration: BoxDecoration(
@@ -89,13 +89,8 @@ class OrnateSectionDivider extends StatelessWidget {
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: brandColor.withAlpha(isDark ? 28 : 20),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                    BoxShadow(
-                                      color: Colors.black.withAlpha(isDark ? 50 : 12),
-                                      blurRadius: 5,
+                                      color: Colors.black.withAlpha(isDark ? 45 : 10),
+                                      blurRadius: 6,
                                       offset: const Offset(0, 2),
                                     ),
                                   ],
@@ -103,7 +98,7 @@ class OrnateSectionDivider extends StatelessWidget {
                               ),
                             ),
 
-                            // ۲. نشان دایره‌ای آیکون: کاملاً مماس و فیکس روی لبه راست بدون هیچ فاصله داخلی
+                            // ۲. نشان دایره‌ای آیکون: کاملاً مماس و فیکس روی لبه راست بدون هاله
                             Positioned(
                               right: 0,
                               top: 0,
@@ -116,14 +111,14 @@ class OrnateSectionDivider extends StatelessWidget {
                                       ? const Color(0xFF282B28)
                                       : Colors.white,
                                   border: Border.all(
-                                    color: brandColor.withAlpha(isDark ? 180 : 150),
-                                    width: 1.2,
+                                    color: brandColor.withAlpha(isDark ? 140 : 100),
+                                    width: 1.1,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: brandColor.withAlpha(isDark ? 25 : 18),
-                                      blurRadius: 4,
-                                      offset: const Offset(0, 1.5),
+                                      color: Colors.black.withAlpha(isDark ? 30 : 8),
+                                      blurRadius: 3,
+                                      offset: const Offset(0, 1),
                                     ),
                                   ],
                                 ),
@@ -179,13 +174,13 @@ class OrnateSectionDivider extends StatelessWidget {
   }
 }
 
-/// نقاش اختصاصی امواج خطی ظریف (Harmonic Silk Waves) و نشان تذهیب اسلیمی بالا و پایین
-class _OrnateWavesAndCrestPainter extends CustomPainter {
+/// نقاش خطوط جداکننده تمیز، ظریف و استاندارد با محوشدگی نرم در کناره‌ها
+class _CleanDividerLinesPainter extends CustomPainter {
   final Color color;
   final double capsuleWidth;
   final bool isDark;
 
-  const _OrnateWavesAndCrestPainter({
+  const _CleanDividerLinesPainter({
     required this.color,
     required this.capsuleWidth,
     required this.isDark,
@@ -197,179 +192,83 @@ class _OrnateWavesAndCrestPainter extends CustomPainter {
 
     final centerY = size.height / 2;
     final centerX = size.width / 2;
-
-    // نقاط شروع امواج از لبه‌های کپسول
     final capsuleHalf = capsuleWidth / 2;
-    final leftOrigin = centerX - capsuleHalf + 16;
-    final rightOrigin = centerX + capsuleHalf - 16;
 
-    // ۱. رسم امواج ظریف خطی با محوشدگی نرم گرادینت و همگرایی نوک (Harmonic Waves)
-    _drawFlowingWaves(
-      canvas: canvas,
-      startX: leftOrigin,
-      endX: 8.0,
-      centerY: centerY,
-      isLeft: true,
-    );
+    final leftEnd = centerX - capsuleHalf - 6;
+    final rightStart = centerX + capsuleHalf + 6;
 
-    _drawFlowingWaves(
-      canvas: canvas,
-      startX: rightOrigin,
-      endX: size.width - 8.0,
-      centerY: centerY,
-      isLeft: false,
-    );
+    const marginX = 16.0;
 
-    // ۲. رسم نشان تذهیب/تاج اسلیمی در بالا و پایین مرکز کتیبه (Top & Bottom Crests)
-    _drawIslamicCrest(
-      canvas: canvas,
-      center: Offset(centerX, centerY - 24),
-      isTop: true,
-    );
+    // خط سمت چپ
+    if (leftEnd > marginX) {
+      _drawLine(
+        canvas: canvas,
+        startX: marginX,
+        endX: leftEnd,
+        centerY: centerY,
+        isLeft: true,
+      );
+    }
 
-    _drawIslamicCrest(
-      canvas: canvas,
-      center: Offset(centerX, centerY + 24),
-      isTop: false,
-    );
+    // خط سمت راست
+    if (size.width - marginX > rightStart) {
+      _drawLine(
+        canvas: canvas,
+        startX: rightStart,
+        endX: size.width - marginX,
+        centerY: centerY,
+        isLeft: false,
+      );
+    }
   }
 
-  /// رسم باند خطوط موج‌گونه متحرک و ابریشمی با محو شدن تدریجی (Gradient Fade-out) و همگرایی نوک
-  void _drawFlowingWaves({
+  void _drawLine({
     required Canvas canvas,
     required double startX,
     required double endX,
     required double centerY,
     required bool isLeft,
   }) {
-    final distance = (endX - startX).abs();
-    if (distance < 15) return;
+    // گرادینت خطی نرم: در لبه‌های بیرونی محو شده و نزدیک کتیبه شفافیت ملایم دارد
+    final lineShader = ui.Gradient.linear(
+      Offset(isLeft ? startX : endX, centerY),
+      Offset(isLeft ? endX : startX, centerY),
+      [
+        color.withAlpha(0),
+        color.withAlpha(isDark ? 70 : 50),
+        color.withAlpha(isDark ? 140 : 110),
+      ],
+      const [0.0, 0.45, 1.0],
+    );
 
-    const lineCount = 13;
-    final baseAlpha = isDark ? 130 : 110;
+    final linePaint = Paint()
+      ..shader = lineShader
+      ..strokeWidth = 1.0
+      ..style = PaintingStyle.stroke;
 
-    for (int i = 0; i < lineCount; i++) {
-      final normalized = (i - (lineCount / 2)) / (lineCount / 2);
-      final spread = normalized * 7.5;
-      final opacityRatio = (1.0 - (normalized.abs() * 0.45)).clamp(0.2, 1.0);
+    canvas.drawLine(
+      Offset(startX, centerY),
+      Offset(endX, centerY),
+      linePaint,
+    );
 
-      // گرادینت خطی در طول مسیر موج:
-      // از زیر کپسول (0%) به صورت نرم آغاز شده، در میانه اوج گرفته و قبل از رسیدن به انتها کاملاً محو (0%) می‌شود
-      final lineShader = ui.Gradient.linear(
-        Offset(startX, centerY),
-        Offset(endX, centerY),
-        [
-          color.withAlpha(0),
-          color.withAlpha((baseAlpha * opacityRatio * 0.75).round()),
-          color.withAlpha((baseAlpha * opacityRatio).round()),
-          color.withAlpha((baseAlpha * opacityRatio * 0.35).round()),
-          color.withAlpha(0), // در انتها شفافیت ۱۰۰٪ و بدون برش تیز
-        ],
-        const [0.0, 0.18, 0.45, 0.78, 1.0],
-      );
-
-      final paint = Paint()
-        ..shader = lineShader
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = (0.75 + (1.0 - normalized.abs()) * 0.25).clamp(0.65, 1.0);
-
-      final path = Path();
-      // نقطه شروع از زیر کپسول با فاصله متناسب
-      path.moveTo(startX, centerY + spread * 0.30);
-
-      // انحنای ملایم و ابریشمی (Harmonic Bezier)
-      final dir = isLeft ? 1.0 : -1.0;
-      final cp1x = startX + (endX - startX) * 0.32;
-      final cp1y = centerY - (10.5 * dir) + spread * 1.4;
-
-      final cp2x = startX + (endX - startX) * 0.68;
-      final cp2y = centerY + (9.5 * dir) + spread * 0.5;
-
-      // همگرایی خطوط به سمت نقطه مرکزی در انتها (Tapered convergence) تا خطوط مثل قلم مو یا تار ابریشم جمع شوند
-      final targetY = centerY + spread * 0.08;
-
-      path.cubicTo(cp1x, cp1y, cp2x, cp2y, endX, targetY);
-      canvas.drawPath(path, paint);
-    }
-  }
-
-  /// رسم ترنج/تاج اسلیمی ظریف در بالا و پایین کپسول
-  void _drawIslamicCrest({
-    required Canvas canvas,
-    required Offset center,
-    required bool isTop,
-  }) {
-    final dir = isTop ? -1.0 : 1.0;
-
-    final fillPaint = Paint()
-      ..color = color.withAlpha(isDark ? 95 : 75)
+    // نگین لوزی کوچک و ظریف متصل به خط در نزدیکی کتیبه
+    final nodeX = isLeft ? endX - 3.5 : startX + 3.5;
+    final diamondPaint = Paint()
+      ..color = color.withAlpha(isDark ? 150 : 120)
       ..style = PaintingStyle.fill;
 
-    final strokePaint = Paint()
-      ..color = color.withAlpha(isDark ? 190 : 170)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1;
-
-    // گلبرگ سه شاخه اسلیمی
     final path = Path();
-    path.moveTo(center.dx - 13, center.dy);
-
-    // بال چپ
-    path.quadraticBezierTo(
-      center.dx - 9,
-      center.dy + dir * 3.5,
-      center.dx - 4,
-      center.dy + dir * 2,
-    );
-
-    // قله مرکزی
-    path.quadraticBezierTo(
-      center.dx - 1.5,
-      center.dy + dir * 7.5,
-      center.dx,
-      center.dy + dir * 8.5,
-    );
-
-    // بال راست
-    path.quadraticBezierTo(
-      center.dx + 1.5,
-      center.dy + dir * 7.5,
-      center.dx + 4,
-      center.dy + dir * 2,
-    );
-
-    path.quadraticBezierTo(
-      center.dx + 9,
-      center.dy + dir * 3.5,
-      center.dx + 13,
-      center.dy,
-    );
-
-    // بازگشت به لبه کپسول
-    path.quadraticBezierTo(
-      center.dx,
-      center.dy - dir * 1.5,
-      center.dx - 13,
-      center.dy,
-    );
-
-    canvas.drawPath(path, fillPaint);
-    canvas.drawPath(path, strokePaint);
-
-    // نگین یا نقطه نوک تاج اسلیمی
-    final dotPaint = Paint()
-      ..color = color.withAlpha(isDark ? 220 : 200)
-      ..style = PaintingStyle.fill;
-
-    canvas.drawCircle(
-      Offset(center.dx, center.dy + dir * 11),
-      1.5,
-      dotPaint,
-    );
+    path.moveTo(nodeX, centerY - 2.2);
+    path.lineTo(nodeX + 2.2, centerY);
+    path.lineTo(nodeX, centerY + 2.2);
+    path.lineTo(nodeX - 2.2, centerY);
+    path.close();
+    canvas.drawPath(path, diamondPaint);
   }
 
   @override
-  bool shouldRepaint(covariant _OrnateWavesAndCrestPainter oldDelegate) {
+  bool shouldRepaint(covariant _CleanDividerLinesPainter oldDelegate) {
     return oldDelegate.color != color ||
         oldDelegate.capsuleWidth != capsuleWidth ||
         oldDelegate.isDark != isDark;

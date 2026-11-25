@@ -86,13 +86,11 @@ class _SplashPageState extends State<SplashPage> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Center(
+            Positioned.fill(
               child: Image.asset(
                 isTablet
                     ? 'assets/images/alseraj-splash-tablet.jpg'
                     : 'assets/images/alseraj-splash.jpg',
-                width: size.width,
-                height: size.height,
                 fit: BoxFit.cover,
               ),
             ),

@@ -192,7 +192,7 @@ class RulingCard extends StatelessWidget {
                   children: [
                     // Copy
                     ZoomTapAnimation(
-                      onTap: () => controller.copyRuling(ruling),
+                      onTap: () => controller.copyRuling(ruling, context: context),
                       child: Container(
                         padding: const EdgeInsets.all(7),
                         decoration: BoxDecoration(
@@ -209,7 +209,7 @@ class RulingCard extends StatelessWidget {
                     const Gap(8),
                     // Share
                     ZoomTapAnimation(
-                      onTap: () => controller.shareRuling(ruling),
+                      onTap: () => controller.shareRuling(ruling, context: context),
                       child: Container(
                         padding: const EdgeInsets.all(7),
                         decoration: BoxDecoration(

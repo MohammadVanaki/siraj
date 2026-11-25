@@ -11,7 +11,6 @@ import 'package:mawsueat/app/features/home/view/widgets/daily_hadith_marquee.dar
 import 'package:mawsueat/app/features/prayer_times/view/widgets/home_prayer_banner.dart';
 import 'package:mawsueat/app/config/share_app.dart';
 import 'package:mawsueat/app/features/about/view/screens/about_page.dart';
-import 'package:mawsueat/app/features/favorite%20&%20comment/view/screens/favorite_page.dart';
 import 'package:mawsueat/app/features/home/view/controller/bottom_navigation_controller.dart';
 import 'package:mawsueat/app/features/home/view/widgets/floating_bottom_navigation_bar.dart';
 import 'package:mawsueat/app/features/home/view/widgets/home_banner_slider.dart';
@@ -144,8 +143,8 @@ class HomeDashboardPage extends StatelessWidget {
           String subtitle = 'نورٌ وقربٌ وسكينة';
 
           if (selectedIndex == 1) {
-            title = 'المفضلة';
-            subtitle = 'العلامات المرجعية والتعليقات';
+            title = 'حول التطبيق';
+            subtitle = 'معلومات عن التطبيق ورسالتنا';
           } else if (selectedIndex == 2) {
             title = 'الإعدادات';
             subtitle = 'تخصيص الخطوط والمظهر والتطبيق';
@@ -237,11 +236,8 @@ class HomeDashboardPage extends StatelessWidget {
                     case 'settings':
                       navigationController.onItemTapped(2);
                       break;
-                    case 'favorites':
-                      navigationController.onItemTapped(1);
-                      break;
                     case 'about':
-                      Get.to(() => const AboutPage(isDrawer: true));
+                      navigationController.onItemTapped(1);
                       break;
                     case 'share':
                       shareApp(context);
@@ -267,13 +263,6 @@ class HomeDashboardPage extends StatelessWidget {
                     value: 'settings',
                     iconPath: 'assets/svgs/settings.svg',
                     title: 'الإعدادات',
-                    brandColor: colorScheme.onPrimary,
-                    textColor: colorScheme.onSurface,
-                  ),
-                  _buildPopupMenuItem(
-                    value: 'favorites',
-                    iconPath: 'assets/svgs/wishlist-star.svg',
-                    title: 'المفضلة',
                     brandColor: colorScheme.onPrimary,
                     textColor: colorScheme.onSurface,
                   ),
@@ -451,8 +440,8 @@ class HomeDashboardPage extends StatelessWidget {
               ),
             ),
 
-            // TAB 1: FAVORITES
-            const FavoritePage(isDrawer: false),
+            // TAB 1: ABOUT
+            const AboutPage(isDrawer: false),
 
             // TAB 2: SETTINGS
             SettingPage(isDrawer: false),

@@ -236,7 +236,11 @@ class Compass2dView extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      isAligned ? Icons.check_circle_rounded : Icons.explore_rounded,
+                      isAligned
+                          ? Icons.check_circle_rounded
+                          : (diff > 0
+                              ? Icons.arrow_right_alt_rounded
+                              : Icons.arrow_back_rounded),
                       color: isAligned ? const Color(0xFF00E676) : colorScheme.onPrimary,
                       size: 20,
                     ),
@@ -244,9 +248,7 @@ class Compass2dView extends StatelessWidget {
                     Text(
                       isAligned
                           ? 'أنت الآن تواجه القبلة المشرفة بدقة'
-                          : (diff > 0
-                              ? 'أدر الهاتف يميناً بمقدار ${diff.toStringAsFixed(0)}°'
-                              : 'أدر الهاتف يساراً بمقدار ${diff.abs().toStringAsFixed(0)}°'),
+                          : '${diff.abs().toStringAsFixed(0)}°',
                       style: TextStyle(
                         fontFamily: 'IBMPlexSansArabic',
                         fontSize: 14,

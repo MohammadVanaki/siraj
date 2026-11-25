@@ -50,12 +50,20 @@ void main() async {
         'Timeout: Google Play Services check took too long, skipping.',
       );
     }
+  } else if (Platform.isIOS) {
+    try {
+      await FirebaseNotificationService().initializeNotifications();
+    } catch (e) {
+      debugPrint('iOS FirebaseNotificationService init error: $e');
+    }
   }
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
+
+  static final RxString _currentRoute = Routes.splash.obs;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +83,15 @@ class MyApp extends StatelessWidget {
       darkTheme: MyThemes.darkTheme,
       defaultTransition: Transition.cupertino,
       transitionDuration: const Duration(milliseconds: 280),
+      routingCallback: (routing) {
+        if (routing != null &&
+            routing.current.isNotEmpty &&
+            _currentRoute.value != routing.current) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _currentRoute.value = routing.current;
+          });
+        }
+      },
       builder: (context, child) {
         final mediaQuery = MediaQuery.of(context);
         final theme = Theme.of(context);
@@ -94,14 +111,20 @@ class MyApp extends StatelessWidget {
           ),
           child: MediaQuery(
             data: mediaQuery.copyWith(textScaler: const TextScaler.linear(1.0)),
-            child: ColoredBox(
-              color: theme.scaffoldBackgroundColor,
-              child: SafeArea(
-                top: false,
-                bottom: true,
-                child: child ?? const SizedBox.shrink(),
-              ),
-            ),
+            child: Obx(() {
+              final isSplash =
+                  _currentRoute.value == Routes.splash ||
+                  _currentRoute.value.isEmpty;
+              final applyBottomSafeArea = Platform.isAndroid && !isSplash;
+              return ColoredBox(
+                color: theme.scaffoldBackgroundColor,
+                child: SafeArea(
+                  top: false,
+                  bottom: applyBottomSafeArea,
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              );
+            }),
           ),
         );
       },

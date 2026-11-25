@@ -273,7 +273,7 @@ class MushafPageReaderPage extends StatelessWidget {
 
       return Column(
         children: [
-          // 1. TOP HEADER (Right: Juz name | Center: ◀ Page ▶ | Left: Surah name)
+          // 1. TOP HEADER (Right: Juz name | Center: Page | Left: Surah name)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
             child: Row(
@@ -288,69 +288,19 @@ class MushafPageReaderPage extends StatelessWidget {
                     color: isDark ? Colors.grey[300] : const Color(0xFF263238),
                   ),
                 ),
-                // Center: ◀  ۳۰۶  ▶ (in RTL: Right is ▶, Left is ◀)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ZoomTapAnimation(
-                      onTap: () {
-                        if (pageNumber > 1) {
-                          controller.jumpToPage(pageNumber - 1);
-                        }
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        child: Text(
-                          '▶',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: borderPrimary,
-                          ),
-                        ),
-                      ),
+                ZoomTapAnimation(
+                  onTap: () => _showJumpToPageDialog(context, controller),
+                  child: Text(
+                    pageArabic,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontFamily: 'IBMPlexSansArabic',
+                      fontWeight: FontWeight.bold,
+                      color: isDark
+                          ? Colors.white
+                          : const Color(0xFF1B2019),
                     ),
-                    const Gap(6),
-                    ZoomTapAnimation(
-                      onTap: () => _showJumpToPageDialog(context, controller),
-                      child: Text(
-                        pageArabic,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontFamily: 'IBMPlexSansArabic',
-                          fontWeight: FontWeight.bold,
-                          color: isDark
-                              ? Colors.white
-                              : const Color(0xFF1B2019),
-                        ),
-                      ),
-                    ),
-                    const Gap(6),
-                    ZoomTapAnimation(
-                      onTap: () {
-                        if (pageNumber < 604) {
-                          controller.jumpToPage(pageNumber + 1);
-                        }
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        child: Text(
-                          '◀',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: borderPrimary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
                 Text(
                   surahTitle,
@@ -406,9 +356,9 @@ class MushafPageReaderPage extends StatelessWidget {
             ),
           ),
 
-          // 3. BOTTOM FOOTER (Center: ◀  ۳۰۶  ▶ in RTL: Right is ▶, Left is ◀)
+          // 3. BOTTOM FOOTER (Center: elevated nav buttons & page number)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -418,53 +368,103 @@ class MushafPageReaderPage extends StatelessWidget {
                       controller.jumpToPage(pageNumber - 1);
                     }
                   },
-                  child: Padding(
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isDark
+                          ? const Color(0xFF262A22)
+                          : const Color(0xFFF3EFE0),
+                      border: Border.all(
+                        color: borderPrimary.withAlpha(
+                          pageNumber > 1 ? 110 : 40,
+                        ),
+                        width: 1,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: (isDark ? Colors.black : borderPrimary)
+                              .withAlpha(isDark ? 90 : 38),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.arrow_left_rounded,
+                      size: 30,
+                      color: pageNumber > 1
+                          ? borderPrimary
+                          : borderPrimary.withAlpha(90),
+                    ),
+                  ),
+                ),
+                const Gap(14),
+                ZoomTapAnimation(
+                  onTap: () => _showJumpToPageDialog(context, controller),
+                  child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+                      horizontal: 14,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF262A22)
+                          : const Color(0xFFF3EFE0),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: borderSecondary.withAlpha(90),
+                        width: 0.9,
+                      ),
                     ),
                     child: Text(
-                      '▶',
+                      pageArabic,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 15.5,
+                        fontFamily: 'IBMPlexSansArabic',
                         fontWeight: FontWeight.bold,
-                        color: borderPrimary,
+                        color: isDark ? Colors.white : const Color(0xFF1B2019),
                       ),
                     ),
                   ),
                 ),
-                const Gap(8),
-                ZoomTapAnimation(
-                  onTap: () => _showJumpToPageDialog(context, controller),
-                  child: Text(
-                    pageArabic,
-                    style: TextStyle(
-                      fontSize: 15.5,
-                      fontFamily: 'IBMPlexSansArabic',
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : const Color(0xFF1B2019),
-                    ),
-                  ),
-                ),
-                const Gap(8),
+                const Gap(14),
                 ZoomTapAnimation(
                   onTap: () {
                     if (pageNumber < 604) {
                       controller.jumpToPage(pageNumber + 1);
                     }
                   },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    child: Text(
-                      '◀',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: borderPrimary,
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isDark
+                          ? const Color(0xFF262A22)
+                          : const Color(0xFFF3EFE0),
+                      border: Border.all(
+                        color: borderPrimary.withAlpha(
+                          pageNumber < 604 ? 110 : 40,
+                        ),
+                        width: 1,
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: (isDark ? Colors.black : borderPrimary)
+                              .withAlpha(isDark ? 90 : 38),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.arrow_right_rounded,
+                      size: 30,
+                      color: pageNumber < 604
+                          ? borderPrimary
+                          : borderPrimary.withAlpha(90),
                     ),
                   ),
                 ),

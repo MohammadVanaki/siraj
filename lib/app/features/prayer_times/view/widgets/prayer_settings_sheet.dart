@@ -19,11 +19,10 @@ class PrayerSettingsSheet extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final controller = PrayerTimesController.to;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+    return Material(
+      color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,
         child: Padding(
@@ -65,7 +64,7 @@ class PrayerSettingsSheet extends StatelessWidget {
                         if (Get.isRegistered<PrayerAudioService>()) {
                           PrayerAudioService.to.stopAdhan();
                         }
-                        Get.back();
+                        Navigator.of(context).pop();
                       },
                     ),
                   ],
@@ -119,8 +118,8 @@ class PrayerSettingsSheet extends StatelessWidget {
                   final currentCityName = controller.locationCityName.value;
                   final selectedPreset = currentSettings.isManualLocation
                       ? PrayerCityModel.presetCities
-                          .where((c) => c.name == currentSettings.cityName)
-                          .firstOrNull
+                            .where((c) => c.name == currentSettings.cityName)
+                            .firstOrNull
                       : null;
 
                   return Container(
@@ -140,8 +139,9 @@ class PrayerSettingsSheet extends StatelessWidget {
                       child: DropdownButton<String>(
                         value: selectedPreset?.name ?? '__auto__',
                         isExpanded: true,
-                        dropdownColor:
-                            isDark ? const Color(0xFF2C2C2C) : Colors.white,
+                        dropdownColor: isDark
+                            ? const Color(0xFF2C2C2C)
+                            : Colors.white,
                         items: [
                           DropdownMenuItem<String>(
                             value: '__auto__',
@@ -221,8 +221,9 @@ class PrayerSettingsSheet extends StatelessWidget {
                       child: DropdownButton<PrayerCalculationMethodType>(
                         value: currentMethod,
                         isExpanded: true,
-                        dropdownColor:
-                            isDark ? const Color(0xFF2C2C2C) : Colors.white,
+                        dropdownColor: isDark
+                            ? const Color(0xFF2C2C2C)
+                            : Colors.white,
                         items: PrayerCalculationMethodType.values.map((method) {
                           return DropdownMenuItem<PrayerCalculationMethodType>(
                             value: method,
@@ -290,17 +291,19 @@ class PrayerSettingsSheet extends StatelessWidget {
                         margin: const EdgeInsets.only(bottom: 10),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? colorScheme.onPrimary.withAlpha(isDark ? 30 : 15)
+                              ? colorScheme.onPrimary.withAlpha(
+                                  isDark ? 30 : 15,
+                                )
                               : (isDark
-                                  ? Colors.white.withAlpha(8)
-                                  : Colors.grey.withAlpha(20)),
+                                    ? Colors.white.withAlpha(8)
+                                    : Colors.grey.withAlpha(20)),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: isSelected
                                 ? colorScheme.onPrimary
                                 : (isDark
-                                    ? Colors.white.withAlpha(15)
-                                    : Colors.grey.withAlpha(40)),
+                                      ? Colors.white.withAlpha(15)
+                                      : Colors.grey.withAlpha(40)),
                             width: isSelected ? 1.8 : 1.0,
                           ),
                         ),
@@ -378,15 +381,16 @@ class PrayerSettingsSheet extends StatelessWidget {
                                       decoration: BoxDecoration(
                                         color: isThisPlaying
                                             ? Colors.red.withAlpha(25)
-                                            : colorScheme.onPrimary
-                                                .withAlpha(25),
-                                        borderRadius:
-                                            BorderRadius.circular(10),
+                                            : colorScheme.onPrimary.withAlpha(
+                                                25,
+                                              ),
+                                        borderRadius: BorderRadius.circular(10),
                                         border: Border.all(
                                           color: isThisPlaying
                                               ? Colors.red
-                                              : colorScheme.onPrimary
-                                                  .withAlpha(100),
+                                              : colorScheme.onPrimary.withAlpha(
+                                                  100,
+                                                ),
                                         ),
                                       ),
                                       child: Row(
@@ -408,8 +412,8 @@ class PrayerSettingsSheet extends StatelessWidget {
                                               fontSize: 11.5,
                                               fontWeight: FontWeight.bold,
                                               color: isThisPlaying
-                                                ? Colors.red
-                                                : colorScheme.onPrimary,
+                                                  ? Colors.red
+                                                  : colorScheme.onPrimary,
                                               fontFamily: 'IBMPlexSansArabic',
                                             ),
                                           ),
@@ -457,17 +461,28 @@ class PrayerSettingsSheet extends StatelessWidget {
                       ],
                     ),
                     Obx(() {
-                      final hasAnyOffset = controller.settings.value.prayerOffsets.values
+                      final hasAnyOffset = controller
+                          .settings
+                          .value
+                          .prayerOffsets
+                          .values
                           .any((v) => v != 0);
                       if (!hasAnyOffset) return const SizedBox.shrink();
                       return TextButton.icon(
                         onPressed: () => controller.resetAllPrayerOffsets(),
                         style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        icon: const Icon(Icons.refresh_rounded, size: 14, color: Colors.orange),
+                        icon: const Icon(
+                          Icons.refresh_rounded,
+                          size: 14,
+                          color: Colors.orange,
+                        ),
                         label: const Text(
                           'إعادة ضبط',
                           style: TextStyle(
@@ -482,7 +497,9 @@ class PrayerSettingsSheet extends StatelessWidget {
                 ),
                 const Gap(12),
                 Obx(() {
-                  final adhanPrayers = controller.todayPrayers.where((p) => p.isAdhan).toList();
+                  final adhanPrayers = controller.todayPrayers
+                      .where((p) => p.isAdhan)
+                      .toList();
                   if (adhanPrayers.isEmpty) return const SizedBox.shrink();
 
                   return Wrap(
@@ -492,23 +509,36 @@ class PrayerSettingsSheet extends StatelessWidget {
                       final offset = prayer.notificationOffsetMinutes;
                       final hasOffset = offset != 0;
                       final badgeColor = hasOffset
-                          ? (offset < 0 ? const Color(0xFFE65100) : const Color(0xFF00796B))
+                          ? (offset < 0
+                                ? const Color(0xFFE65100)
+                                : const Color(0xFF00796B))
                           : Colors.grey.shade600;
                       final badgeBg = hasOffset
-                          ? (offset < 0 ? const Color(0xFFFFF3E0) : const Color(0xFFE0F2F1))
-                          : (isDark ? Colors.grey.shade800 : Colors.grey.shade100);
+                          ? (offset < 0
+                                ? const Color(0xFFFFF3E0)
+                                : const Color(0xFFE0F2F1))
+                          : (isDark
+                                ? Colors.grey.shade800
+                                : Colors.grey.shade100);
 
                       return ZoomTapAnimation(
                         onTap: () => PrayerOffsetSheet.show(context, prayer),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
                           decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF7F7F7),
+                            color: isDark
+                                ? const Color(0xFF2A2A2A)
+                                : const Color(0xFFF7F7F7),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: hasOffset
                                   ? badgeColor.withAlpha(120)
-                                  : (isDark ? Colors.grey.shade800 : Colors.grey.shade300),
+                                  : (isDark
+                                        ? Colors.grey.shade800
+                                        : Colors.grey.shade300),
                             ),
                           ),
                           child: Row(
@@ -525,7 +555,10 @@ class PrayerSettingsSheet extends StatelessWidget {
                               ),
                               const Gap(6),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
                                 decoration: BoxDecoration(
                                   color: badgeBg,
                                   borderRadius: BorderRadius.circular(6),
@@ -587,7 +620,7 @@ class PrayerSettingsSheet extends StatelessWidget {
                       if (Get.isRegistered<PrayerAudioService>()) {
                         PrayerAudioService.to.stopAdhan();
                       }
-                      Get.back();
+                      Navigator.of(context).pop();
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: colorScheme.onPrimary,

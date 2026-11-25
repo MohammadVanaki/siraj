@@ -82,8 +82,8 @@ class SurahDetailController extends GetxController {
   StreamSubscription? _playerCompleteSub;
   StreamSubscription? _durationSub;
   StreamSubscription? _positionSub;
-  DateTime? _lastAdvanceTime;
-  int? _completedAyahNumber;
+  int _playRequestId = 0;
+  int _completedForRequestId = -1;
   bool _isAdvancing = false;
 
   void setViewMode(QuranViewMode mode) {
@@ -263,19 +263,48 @@ class SurahDetailController extends GetxController {
   }
 
   void _initAudioListeners() {
+    try {
+      _audioPlayer.setReleaseMode(ReleaseMode.stop);
+      _audioPlayer.setAudioContext(
+        AudioContext(
+          iOS: AudioContextIOS(
+            category: AVAudioSessionCategory.playback,
+            options: const {
+              AVAudioSessionOptions.allowBluetooth,
+              AVAudioSessionOptions.allowAirPlay,
+            },
+          ),
+          android: const AudioContextAndroid(
+            isSpeakerphoneOn: true,
+            stayAwake: true,
+            contentType: AndroidContentType.music,
+            usageType: AndroidUsageType.media,
+            audioFocus: AndroidAudioFocus.gain,
+          ),
+        ),
+      );
+    } catch (e) {
+      debugPrint('AudioPlayer context setup error: $e');
+    }
+
     _playerCompleteSub = _audioPlayer.onPlayerComplete.listen((_) {
       _handleTrackCompletion();
     });
 
     _playerStateSub = _audioPlayer.onPlayerStateChanged.listen((state) {
       isAudioPlaying.value = (state == PlayerState.playing);
-      if (state == PlayerState.playing || state == PlayerState.paused || state == PlayerState.stopped) {
+      if (state == PlayerState.playing ||
+          state == PlayerState.paused ||
+          state == PlayerState.stopped ||
+          state == PlayerState.completed) {
         isAudioLoading.value = false;
       }
       if (state == PlayerState.playing) {
         _updateMediaNotification(isPlaying: true);
       } else if (state == PlayerState.paused) {
         _updateMediaNotification(isPlaying: false);
+      } else if (state == PlayerState.completed) {
+        _handleTrackCompletion();
       }
     }, onError: (e) {
       _showAudioUnavailableMessage();
@@ -291,26 +320,22 @@ class SurahDetailController extends GetxController {
   }
 
   Future<void> _handleTrackCompletion() async {
-    if (_isAdvancing) return;
+    final completedRequestId = _playRequestId;
+    if (_isAdvancing || _completedForRequestId == completedRequestId) return;
     _isAdvancing = true;
+    _completedForRequestId = completedRequestId;
 
     try {
       final currentNumber = activePlayingAyah.value;
       if (currentNumber == null) return;
-      if (_completedAyahNumber == currentNumber) return;
-
-      // دی‌بانس زمانی برای جلوگیری از فراخوانی تکراری
-      final now = DateTime.now();
-      if (_lastAdvanceTime != null &&
-          now.difference(_lastAdvanceTime!) < const Duration(milliseconds: 1000)) {
-        return;
-      }
-      _lastAdvanceTime = now;
-      _completedAyahNumber = currentNumber;
 
       audioPosition.value = Duration.zero;
       isAudioPlaying.value = false;
       isAudioLoading.value = false;
+
+      // مهلت کوتاه برای آزادسازی کامل AVPlayer در iOS پیش از شروع آیه بعدی
+      await Future.delayed(const Duration(milliseconds: 120));
+      if (completedRequestId != _playRequestId) return;
 
       // پخش آیه بعدی در صورت فعال بودن پخش متوالی
       if (isConsecutivePlay.value) {
@@ -342,8 +367,6 @@ class SurahDetailController extends GetxController {
         MediaNotificationService.to.hideNotification(id: _kPlayerId);
       }
     } finally {
-      // تاخیر کوتاه برای گذر از تمامی ایونت‌های احتمالی هنگام تعویض سورس صدا
-      await Future.delayed(const Duration(milliseconds: 500));
       _isAdvancing = false;
     }
   }
@@ -454,12 +477,13 @@ class SurahDetailController extends GetxController {
   }
 
   Future<void> playAyah(AyahModel ayah, {bool isConsecutive = true}) async {
+    final int requestId = ++_playRequestId;
+    _completedForRequestId = -1;
     showAudioPlayer.value = true;
     activePlayingSurah.value = ayah.surahNumber;
     activePlayingAyah.value = ayah.numberInSurah;
     isConsecutivePlay.value = isConsecutive;
     isAudioLoading.value = true;
-    _completedAyahNumber = null;
     audioPosition.value = Duration.zero;
     audioDuration.value = Duration.zero;
 
@@ -488,13 +512,18 @@ class SurahDetailController extends GetxController {
         }
       }
 
+      if (requestId != _playRequestId) return;
+
       // فال‌بک مستقیم بر اساس شناسه قاری
       audioUrl ??= selectedReciter.value.getFallbackAudioUrl(
         surahNumber: targetSurahNumber,
         ayahNumber: targetAyahNumber,
       );
 
-      await _audioPlayer.stop();
+      if (_audioPlayer.state == PlayerState.playing ||
+          _audioPlayer.state == PlayerState.paused) {
+        await _audioPlayer.stop();
+      }
       await _audioPlayer.play(UrlSource(audioUrl));
 
       // پیش‌دریافت آدرس صوت آیه بعدی جهت پخش پیوسته و بدون مکث

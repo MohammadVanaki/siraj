@@ -67,10 +67,10 @@ class ChellehReminderService {
             enableVibration: true,
           ),
           iOS: DarwinNotificationDetails(
-            sound: 'default',
             presentAlert: true,
             presentBadge: true,
             presentSound: true,
+            interruptionLevel: InterruptionLevel.timeSensitive,
           ),
         ),
         uiLocalNotificationDateInterpretation:

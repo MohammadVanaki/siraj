@@ -12,7 +12,7 @@ class SettingsController extends GetxController {
   var verticalScroll = true.obs;
   var isApplying = false.obs;
   var isDarkMode = false.obs;
-  var themeIndex = 1.obs;
+  var themeIndex = 0.obs;
   var isNotificationsEnabled = true.obs;
 
   /// لیست فونت‌های برتر و پرطرفدار عربی و اسلامی
@@ -67,10 +67,10 @@ class SettingsController extends GetxController {
 
   var backgroundColor = Colors.white.obs;
   var selectedColorScheme = ThemeColorScheme(
-    primary: Color.fromARGB(255, 175, 236, 250),
-    onPrimary: Color.fromARGB(255, 17, 171, 205),
-    surface: Color.fromARGB(255, 248, 252, 254),
-    index: 1,
+    primary: const Color(0xFF0F5A47),
+    onPrimary: const Color(0xFF1E8267),
+    surface: const Color.fromARGB(255, 250, 252, 249),
+    index: 0,
   ).obs;
   var showAllPages = true.obs;
   final ThemeColorScheme darkColorScheme = ThemeColorScheme(
@@ -119,7 +119,7 @@ class SettingsController extends GetxController {
     isNotificationsEnabled.value =
         Constants.localStorage.read('notifications_enabled') ?? true;
     isDarkMode.value = Constants.localStorage.read('isDarkMode') ?? false;
-    themeIndex.value = Constants.localStorage.read('themeIndex') ?? 1;
+    themeIndex.value = Constants.localStorage.read('themeIndex') ?? 0;
 
     final savedFont = Constants.localStorage.read('fontFamily');
     if (savedFont != null && savedFont.toString().isNotEmpty) {
@@ -167,6 +167,8 @@ class SettingsController extends GetxController {
           surface: Color(surface),
           index: themeIndex.value,
         );
+      } else {
+        selectedColorScheme.value = themeColorSchemes[0];
       }
     }
 

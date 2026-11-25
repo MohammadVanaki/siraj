@@ -28,9 +28,9 @@ class FloatingBottomNavigationBar extends StatelessWidget {
         'inactiveIcon': 'assets/svgs/house.svg',
       },
       {
-        'title': 'المفضلة',
-        'activeIcon': 'assets/svgs/fill/wishlist-star.svg',
-        'inactiveIcon': 'assets/svgs/wishlist-star.svg',
+        'title': 'حول التطبيق',
+        'activeIcon': 'assets/svgs/fill/info.svg',
+        'inactiveIcon': 'assets/svgs/info.svg',
       },
       {
         'title': 'الإعدادات',

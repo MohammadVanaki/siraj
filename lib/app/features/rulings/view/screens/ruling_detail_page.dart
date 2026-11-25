@@ -63,7 +63,7 @@ class _RulingDetailPageState extends State<RulingDetailPage> {
           ),
           // Share
           ZoomTapAnimation(
-            onTap: () => controller.shareRuling(ruling),
+            onTap: () => controller.shareRuling(ruling, context: context),
             child: Container(
               margin: const EdgeInsets.only(left: 12, right: 4),
               padding: const EdgeInsets.all(7),
@@ -285,7 +285,7 @@ class _RulingDetailPageState extends State<RulingDetailPage> {
                 children: [
                   Expanded(
                     child: ZoomTapAnimation(
-                      onTap: () => controller.copyRuling(ruling),
+                      onTap: () => controller.copyRuling(ruling, context: context),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         decoration: BoxDecoration(

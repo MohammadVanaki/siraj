@@ -360,15 +360,6 @@ class _ArCameraViewState extends State<ArCameraView>
                 ],
               ),
               const Gap(4),
-              const Text(
-                'أدر لليمين',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontFamily: 'IBMPlexSansArabic',
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
               Text(
                 '${diff.toStringAsFixed(0)}°',
                 style: const TextStyle(
@@ -419,15 +410,6 @@ class _ArCameraViewState extends State<ArCameraView>
                 ],
               ),
               const Gap(4),
-              const Text(
-                'أدر لليسار',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontFamily: 'IBMPlexSansArabic',
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
               Text(
                 '${diffAbs.toStringAsFixed(0)}°',
                 style: const TextStyle(

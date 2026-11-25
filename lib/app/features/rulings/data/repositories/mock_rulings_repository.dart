@@ -8,12 +8,11 @@ class MockRulingsRepository implements RulingsRepository {
     MarjaModel(id: 0, name: 'جميع المراجع', title: 'فتاوى مجمعة'),
     MarjaModel(id: 1, name: 'السيد علي السيستاني', title: 'دام ظله الوارف'),
     MarjaModel(id: 2, name: 'السيد علي الخامنئي', title: 'دام ظله الوارف'),
-    MarjaModel(id: 3, name: 'السيد محمد باقر الصدر', title: 'قدس سره الشريف'),
   ];
 
   final List<RulingCategoryModel> _categories = [
-    RulingCategoryModel(id: 0, title: 'الكل', count: 8),
-    RulingCategoryModel(id: 1, title: 'الصلاة', count: 2),
+    RulingCategoryModel(id: 0, title: 'الكل', count: 7),
+    RulingCategoryModel(id: 1, title: 'الصلاة', count: 1),
     RulingCategoryModel(id: 2, title: 'الصوم', count: 2),
     RulingCategoryModel(id: 3, title: 'الخمس والزكاة', count: 1),
     RulingCategoryModel(id: 4, title: 'المعاملات والتجارة', count: 2),
@@ -79,18 +78,6 @@ class MockRulingsRepository implements RulingsRepository {
       categoryId: 3,
       categoryTitle: 'الخمس والزكاة',
       rulingNumber: 'م-٥٠١',
-      isFavorite: false,
-    ),
-    RulingModel(
-      id: 6,
-      title: 'حكم الصلاة باللباس المشكوك في طهارته',
-      question: 'إذا وجد المصلي بقعة على ثوبه بعد الفراغ من الصلاة واحتمل أنها نجاسة سابقة، فهل تبطل صلاته؟',
-      answer: 'إذا كان جاهلاً بوجود النجاسة أصلاً أو شك في حدوثها قبل الصلاة أو بعدها، فصلاته محكومة بالصحة ولا تجب إعادتها.',
-      marjaId: 3,
-      marjaName: 'السيد محمد باقر الصدر',
-      categoryId: 1,
-      categoryTitle: 'الصلاة',
-      rulingNumber: 'م-٨٨',
       isFavorite: false,
     ),
     RulingModel(

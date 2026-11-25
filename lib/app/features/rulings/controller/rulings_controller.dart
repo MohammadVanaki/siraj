@@ -138,7 +138,7 @@ class RulingsController extends GetxController {
     }
   }
 
-  void copyRuling(RulingModel ruling) {
+  void copyRuling(RulingModel ruling, {BuildContext? context}) {
     final text = '''
 📌 ${ruling.title}
 🏛️ المرجع: ${ruling.marjaName}
@@ -153,8 +153,66 @@ ${ruling.answer}
 تطبيق السراج - الاستفتاءات الشرعية
 ''';
     Clipboard.setData(ClipboardData(text: text));
+    HapticFeedback.mediumImpact();
+
+    final targetContext = context ?? Get.context;
+    if (targetContext != null) {
+      try {
+        final messenger = ScaffoldMessenger.of(targetContext);
+        messenger.hideCurrentSnackBar();
+        messenger.showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: const Color(0xFF1E8267),
+            elevation: 4,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            duration: const Duration(seconds: 2),
+            content: const Row(
+              children: [
+                Icon(
+                  Icons.check_circle_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'تم نسخ نص المسألة والجواب بنجاح',
+                    style: TextStyle(
+                      fontFamily: 'IBMPlexSansArabic',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+        return;
+      } catch (_) {}
+    }
+
     Get.rawSnackbar(
-      message: 'تم نسخ نص المسألة والجواب إلى الحافظة',
+      messageText: const Text(
+        'تم نسخ نص المسألة والجواب بنجاح',
+        style: TextStyle(
+          fontFamily: 'IBMPlexSansArabic',
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
+      ),
+      icon: const Icon(
+        Icons.check_circle_rounded,
+        color: Colors.white,
+        size: 20,
+      ),
+      backgroundColor: const Color(0xFF1E8267),
       snackPosition: SnackPosition.BOTTOM,
       margin: const EdgeInsets.all(16),
       borderRadius: 12,
@@ -162,7 +220,7 @@ ${ruling.answer}
     );
   }
 
-  void shareRuling(RulingModel ruling) {
+  void shareRuling(RulingModel ruling, {BuildContext? context}) {
     final text = '''
 📖 استفتاء شرعي (تطبيق السراج)
 ━━━━━━━━━━━━━━━━━━━━
@@ -175,6 +233,27 @@ ${ruling.question}
 💬 الفتوى والجواب:
 ${ruling.answer}
 ''';
-    Share.share(text, subject: ruling.title);
+
+    Rect? origin;
+    try {
+      final targetContext = context ?? Get.context;
+      if (targetContext != null) {
+        final box = targetContext.findRenderObject() as RenderBox?;
+        if (box != null && box.hasSize) {
+          origin = box.localToGlobal(Offset.zero) & box.size;
+        } else {
+          final size = MediaQuery.of(targetContext).size;
+          origin = Rect.fromLTWH(0, 0, size.width, size.height / 2);
+        }
+      }
+    } catch (_) {}
+
+    SharePlus.instance.share(
+      ShareParams(
+        text: text,
+        subject: ruling.title,
+        sharePositionOrigin: origin,
+      ),
+    );
   }
 }

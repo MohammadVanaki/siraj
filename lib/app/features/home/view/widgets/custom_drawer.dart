@@ -170,21 +170,6 @@ class CustomDrawer extends StatelessWidget {
 
     final List<Map<String, dynamic>> extraItems = [
       {
-        "title": 'المفضلة',
-        "icon": 'wishlist-star',
-        "onTap": () {
-          _closeDrawer();
-          if (Get.isRegistered<BottomNavigationController>()) {
-            Get.find<BottomNavigationController>().onItemTapped(1);
-            if (Get.currentRoute != Routes.home) {
-              Get.offAllNamed(Routes.home);
-            }
-          } else {
-            Get.toNamed(Routes.favorites);
-          }
-        },
-      },
-      {
         "title": 'الإعدادات',
         "icon": 'settings',
         "onTap": () {
@@ -204,7 +189,14 @@ class CustomDrawer extends StatelessWidget {
         "icon": 'clipboard-user',
         "onTap": () {
           _closeDrawer();
-          Get.to(() => const AboutPage(isDrawer: true));
+          if (Get.isRegistered<BottomNavigationController>()) {
+            Get.find<BottomNavigationController>().onItemTapped(1);
+            if (Get.currentRoute != Routes.home) {
+              Get.offAllNamed(Routes.home);
+            }
+          } else {
+            Get.to(() => const AboutPage(isDrawer: true));
+          }
         },
       },
       {
