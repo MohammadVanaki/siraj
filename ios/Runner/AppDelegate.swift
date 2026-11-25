@@ -14,16 +14,17 @@ import UserNotifications
 
     GeneratedPluginRegistrant.register(with: self)
 
-    let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
-    let timezoneChannel = FlutterMethodChannel(name: "com.dijlah.alseraj/timezone", binaryMessenger: controller.binaryMessenger)
-    timezoneChannel.setMethodCallHandler({
-      (call: FlutterMethodCall, result: @escaping FlutterResult) -> Void in
-      if (call.method == "getTimeZone") {
-        result(TimeZone.current.identifier)
-      } else {
-        result(FlutterMethodNotImplemented)
-      }
-    })
+    if let controller = window?.rootViewController as? FlutterViewController {
+      let timezoneChannel = FlutterMethodChannel(name: "com.dijlah.alseraj/timezone", binaryMessenger: controller.binaryMessenger)
+      timezoneChannel.setMethodCallHandler({
+        (call: FlutterMethodCall, result: @escaping FlutterResult) -> Void in
+        if (call.method == "getTimeZone") {
+          result(TimeZone.current.identifier)
+        } else {
+          result(FlutterMethodNotImplemented)
+        }
+      })
+    }
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
