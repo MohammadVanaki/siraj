@@ -239,8 +239,8 @@ class Compass2dView extends StatelessWidget {
                       isAligned
                           ? Icons.check_circle_rounded
                           : (diff > 0
-                              ? Icons.arrow_right_alt_rounded
-                              : Icons.arrow_back_rounded),
+                              ? Icons.west_rounded
+                              : Icons.east_rounded),
                       color: isAligned ? const Color(0xFF00E676) : colorScheme.onPrimary,
                       size: 20,
                     ),

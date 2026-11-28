@@ -315,7 +315,7 @@ class NahjReaderPage extends GetView<NahjReaderController> {
                   ),
                   const Gap(2),
                   Text(
-                    'ابن أبي الحديد • ابن ميثم البحراني • محمد تقي جعفري',
+                    'ابن أبي الحديد • ابن ميثم البحراني',
                     style: TextStyle(
                       fontFamily: 'IBMPlexSansArabic',
                       fontSize: 11.5,

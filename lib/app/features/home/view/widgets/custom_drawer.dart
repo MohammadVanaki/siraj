@@ -104,7 +104,7 @@ class CustomDrawer extends StatelessWidget {
       },
       {
         "title": 'اتجاه القبلة',
-        "icon": 'land-layer-location',
+        "icon": 'qibla-compass',
         "onTap": () {
           _closeDrawer();
           Get.toNamed(Routes.qibla);
@@ -112,7 +112,7 @@ class CustomDrawer extends StatelessWidget {
       },
       {
         "title": 'المسبحة',
-        "icon": 'fingerprint',
+        "icon": 'tasbih',
         "onTap": () {
           _closeDrawer();
           Get.toNamed(Routes.misbaha);
@@ -136,7 +136,7 @@ class CustomDrawer extends StatelessWidget {
       },
       {
         "title": 'الاستفتاءات',
-        "icon": 'checklist-task-budget',
+        "icon": 'terms-info',
         "onTap": () {
           _closeDrawer();
           Get.toNamed(Routes.rulings);
@@ -186,7 +186,7 @@ class CustomDrawer extends StatelessWidget {
       },
       {
         "title": 'حول التطبيق',
-        "icon": 'clipboard-user',
+        "icon": 'info',
         "onTap": () {
           _closeDrawer();
           if (Get.isRegistered<BottomNavigationController>()) {
@@ -201,7 +201,7 @@ class CustomDrawer extends StatelessWidget {
       },
       {
         "title": 'سياسة الخصوصية',
-        "icon": 'confidential-discussion',
+        "icon": 'terms-check',
         "onTap": () {
           _closeDrawer();
           urlLauncher(

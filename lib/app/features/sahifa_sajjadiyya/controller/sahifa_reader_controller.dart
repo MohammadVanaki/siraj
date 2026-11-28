@@ -111,47 +111,59 @@ class SahifaReaderController extends GetxController {
     if (dua.value == null) return;
     final text = '${dua.value!.titleArabic}\n\n${dua.value!.bodyArabic}\n\n— منقول من الصحيفة السجادية (تطبيق السراج)';
     Clipboard.setData(ClipboardData(text: text));
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Row(
-          children: [
-            Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
-            SizedBox(width: 8),
-            Text(
-              'تم نسخ نص الدعاء بالكامل',
-              style: TextStyle(fontFamily: 'IBMPlexSansArabic'),
-            ),
-          ],
-        ),
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
+    _showCopySnackBar(
+      context,
+      icon: Icons.check_circle_rounded,
+      message: 'تم نسخ نص الدعاء بالكامل',
+      duration: const Duration(seconds: 2),
     );
   }
 
   /// کپی یک فراز خاص
   void copyParagraph(BuildContext context, String paragraph) {
     Clipboard.setData(ClipboardData(text: paragraph));
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Row(
-          children: [
-            Icon(Icons.copy_rounded, color: Colors.white, size: 18),
-            SizedBox(width: 8),
-            Text(
-              'تم نسخ هذه الصفحة',
-              style: TextStyle(fontFamily: 'IBMPlexSansArabic'),
-            ),
-          ],
-        ),
-        duration: const Duration(milliseconds: 1400),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
+    _showCopySnackBar(
+      context,
+      icon: Icons.copy_rounded,
+      message: 'تم النسخ',
+      duration: const Duration(milliseconds: 1400),
     );
+  }
+
+  void _showCopySnackBar(
+    BuildContext context, {
+    required IconData icon,
+    required String message,
+    required Duration duration,
+  }) {
+    final theme = Theme.of(context);
+    final bgColor = theme.brightness == Brightness.dark
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onPrimary;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          backgroundColor: bgColor,
+          content: Row(
+            children: [
+              Icon(icon, color: Colors.white, size: 18),
+              const SizedBox(width: 8),
+              Text(
+                message,
+                style: const TextStyle(
+                  fontFamily: 'IBMPlexSansArabic',
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+          duration: duration,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      );
   }
 
   /// اشتراک‌گذاری دعا

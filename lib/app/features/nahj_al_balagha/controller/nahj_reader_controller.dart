@@ -59,7 +59,15 @@ class NahjReaderController extends GetxController {
 
   Future<void> _loadCommentators() async {
     try {
-      final list = await repository.getCommentators();
+      final rawList = await repository.getCommentators();
+      final list = rawList
+          .where(
+            (c) =>
+                !c.id.toLowerCase().contains('jafari') &&
+                !c.nameArabic.contains('جعفري') &&
+                !c.nameArabic.contains('جعفرى'),
+          )
+          .toList();
       commentators.assignAll(list);
       final savedId = repository.getSelectedCommentatorId();
       if (savedId != null && list.any((c) => c.id == savedId)) {
@@ -67,6 +75,7 @@ class NahjReaderController extends GetxController {
       } else if (list.isNotEmpty) {
         selectedCommentator.value = list.first;
       }
+      await _syncActiveCommentary();
     } catch (e) {
       debugPrint('Error loading commentators: $e');
     }
@@ -97,6 +106,12 @@ class NahjReaderController extends GetxController {
     selectedCommentator.value = commentator;
     repository.saveSelectedCommentatorId(commentator.id);
     _syncActiveCommentary();
+  }
+
+  void ensureCommentaryLoaded() {
+    if (activeCommentary.value == null && !isLoadingCommentary.value) {
+      _syncActiveCommentary();
+    }
   }
 
   Future<void> _syncActiveCommentary() async {

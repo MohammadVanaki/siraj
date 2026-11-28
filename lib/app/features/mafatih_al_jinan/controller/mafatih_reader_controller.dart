@@ -112,25 +112,12 @@ class MafatihReaderController extends GetxController {
   Future<void> copyParagraph(BuildContext context, String text, int index) async {
     HapticFeedback.lightImpact();
     await Clipboard.setData(ClipboardData(text: text));
+    if (!context.mounted) return;
 
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 20),
-            const SizedBox(width: 10),
-            Text(
-              'تم نسخ صفحة ${MafatihItemModel.toArabicDigits(index + 1)}',
-              style: const TextStyle(fontFamily: 'IBMPlexSansArabic', fontSize: 13),
-            ),
-          ],
-        ),
-        duration: const Duration(milliseconds: 1400),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        backgroundColor: const Color(0xFF1B4965),
-      ),
+    _showCopySnackBar(
+      context,
+      message: 'تم نسخ صفحة ${MafatihItemModel.toArabicDigits(index + 1)}',
+      duration: const Duration(milliseconds: 1400),
     );
   }
 
@@ -140,26 +127,49 @@ class MafatihReaderController extends GetxController {
 
     final full = '${item.titleArabic}\n\n${item.bodyArabic}';
     await Clipboard.setData(ClipboardData(text: full));
+    if (!context.mounted) return;
 
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Row(
-          children: [
-            Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 20),
-            SizedBox(width: 10),
-            Text(
-              'تم نسخ كامل النص بنجاح',
-              style: TextStyle(fontFamily: 'IBMPlexSansArabic', fontSize: 13),
-            ),
-          ],
-        ),
-        duration: const Duration(milliseconds: 1500),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        backgroundColor: const Color(0xFF1B4965),
-      ),
+    _showCopySnackBar(
+      context,
+      message: 'تم نسخ كامل النص بنجاح',
+      duration: const Duration(milliseconds: 1500),
     );
+  }
+
+  void _showCopySnackBar(
+    BuildContext context, {
+    required String message,
+    required Duration duration,
+  }) {
+    final theme = Theme.of(context);
+    final bgColor = theme.brightness == Brightness.dark
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onPrimary;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 20),
+              const SizedBox(width: 10),
+              Text(
+                message,
+                style: const TextStyle(
+                  fontFamily: 'IBMPlexSansArabic',
+                  fontSize: 13,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+          duration: duration,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          backgroundColor: bgColor,
+        ),
+      );
   }
 
   Future<void> shareText(BuildContext context) async {
@@ -175,9 +185,26 @@ ${item.bodyArabic}
 (تطبيق السراج)
 ''';
 
-    await Share.share(
-      shareContent,
-      subject: item.titleArabic,
+    Rect? origin;
+    try {
+      final targetContext = context.mounted ? context : Get.context;
+      if (targetContext != null) {
+        final box = targetContext.findRenderObject() as RenderBox?;
+        if (box != null && box.hasSize) {
+          origin = box.localToGlobal(Offset.zero) & box.size;
+        } else {
+          final size = MediaQuery.of(targetContext).size;
+          origin = Rect.fromLTWH(0, 0, size.width, size.height / 2);
+        }
+      }
+    } catch (_) {}
+
+    await SharePlus.instance.share(
+      ShareParams(
+        text: shareContent,
+        subject: item.titleArabic,
+        sharePositionOrigin: origin,
+      ),
     );
   }
 }

@@ -6,7 +6,7 @@ import 'package:share_plus/share_plus.dart';
 void shareApp(BuildContext context) {
   String appLink = Platform.isAndroid
       ? 'https://play.google.com/store/apps/details?id=com.dijlah.alseraj'
-      : 'https://apps.apple.com/us/app/%D8%A7%D9%84%D8%B1%D8%AD%D9%8A%D9%82-%D8%A7%D9%84%D9%85%D8%AE%D8%AA%D9%88%D9%85/id6449500728';
+      : 'https://apps.apple.com/us/app/السـراج/id6833425251';
 
   try {
     final RenderBox? box = context.findRenderObject() as RenderBox?;

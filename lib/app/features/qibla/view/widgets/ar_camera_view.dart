@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -53,7 +52,9 @@ class _ArCameraViewState extends State<ArCameraView>
           final isCamReady = widget.controller.isCameraInitialized.value;
           final cameraCtrl = widget.controller.cameraController;
 
-          if (!isCamReady || cameraCtrl == null || !cameraCtrl.value.isInitialized) {
+          if (!isCamReady ||
+              cameraCtrl == null ||
+              !cameraCtrl.value.isInitialized) {
             return Container(
               color: Colors.black,
               child: const Center(
@@ -64,7 +65,10 @@ class _ArCameraViewState extends State<ArCameraView>
                     Gap(16),
                     Text(
                       'جاري تشغيل الكاميرا...',
-                      style: TextStyle(color: Colors.white, fontFamily: 'IBMPlexSansArabic'),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontFamily: 'IBMPlexSansArabic',
+                      ),
                     ),
                   ],
                 ),
@@ -89,7 +93,8 @@ class _ArCameraViewState extends State<ArCameraView>
           // إذا كان diff < 0 (القبلة يسار) تزاح لليسار
           const double kaabaSize = 130.0;
           final double normalizedOffset = (diff / halfFOV); // -1.0 إلى +1.0
-          final double kaabaX = (screenWidth / 2.0) +
+          final double kaabaX =
+              (screenWidth / 2.0) +
               (normalizedOffset * (screenWidth / 2.0)) -
               (kaabaSize / 2.0);
           final double kaabaY = (screenHeight / 2.0) - (kaabaSize / 2.0) - 20;
@@ -105,8 +110,10 @@ class _ArCameraViewState extends State<ArCameraView>
                   child: FittedBox(
                     fit: BoxFit.cover,
                     child: SizedBox(
-                      width: cameraCtrl.value.previewSize?.height ?? screenWidth,
-                      height: cameraCtrl.value.previewSize?.width ?? screenHeight,
+                      width:
+                          cameraCtrl.value.previewSize?.height ?? screenWidth,
+                      height:
+                          cameraCtrl.value.previewSize?.width ?? screenHeight,
                       child: CameraPreview(cameraCtrl),
                     ),
                   ),
@@ -128,9 +135,7 @@ class _ArCameraViewState extends State<ArCameraView>
               ),
 
               // 3. شبكة وهدف استهداف منتصف الكادر (Center Crosshair / Reticle)
-              Center(
-                child: _buildCenterCrosshair(isAligned, diffAbs),
-              ),
+              Center(child: _buildCenterCrosshair(isAligned, diffAbs)),
 
               // 4. صورة/أيقونة الكعبة المشرفة في الواقع المعزز (AR Kaaba)
               if (isKaabaInView)
@@ -283,17 +288,14 @@ class _ArCameraViewState extends State<ArCameraView>
       height: isAligned ? 200 : 160,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(
-          color: crossColor,
-          width: isAligned ? 3 : 1.5,
-        ),
+        border: Border.all(color: crossColor, width: isAligned ? 3 : 1.5),
         boxShadow: isAligned
             ? [
                 BoxShadow(
                   color: const Color(0xFF00E676).withAlpha(120),
                   blurRadius: 25,
                   spreadRadius: 3,
-                )
+                ),
               ]
             : null,
       ),
@@ -301,16 +303,8 @@ class _ArCameraViewState extends State<ArCameraView>
         alignment: Alignment.center,
         children: [
           // الخطوط العرضية والطولية
-          Container(
-            width: 1.5,
-            height: 24,
-            color: crossColor,
-          ),
-          Container(
-            width: 24,
-            height: 1.5,
-            color: crossColor,
-          ),
+          Container(width: 1.5, height: 24, color: crossColor),
+          Container(width: 24, height: 1.5, color: crossColor),
 
           // دائرة المركز الصغيرة
           Container(
@@ -337,7 +331,9 @@ class _ArCameraViewState extends State<ArCameraView>
             color: Colors.black.withAlpha(190),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: Colors.amber.withAlpha((_arrowAnimation.value * 255).toInt()),
+              color: Colors.amber.withAlpha(
+                (_arrowAnimation.value * 255).toInt(),
+              ),
               width: 1.5,
             ),
             boxShadow: [
@@ -354,9 +350,9 @@ class _ArCameraViewState extends State<ArCameraView>
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _chevronIcon(Icons.chevron_right_rounded, 0.4),
-                  _chevronIcon(Icons.chevron_right_rounded, 0.7),
-                  _chevronIcon(Icons.chevron_right_rounded, 1.0),
+                  _chevronIcon(Icons.chevron_left_rounded, 0.4),
+                  _chevronIcon(Icons.chevron_left_rounded, 0.7),
+                  _chevronIcon(Icons.chevron_left_rounded, 1.0),
                 ],
               ),
               const Gap(4),
@@ -387,7 +383,9 @@ class _ArCameraViewState extends State<ArCameraView>
             color: Colors.black.withAlpha(190),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: Colors.amber.withAlpha((_arrowAnimation.value * 255).toInt()),
+              color: Colors.amber.withAlpha(
+                (_arrowAnimation.value * 255).toInt(),
+              ),
               width: 1.5,
             ),
             boxShadow: [
@@ -404,9 +402,9 @@ class _ArCameraViewState extends State<ArCameraView>
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _chevronIcon(Icons.chevron_left_rounded, 1.0),
-                  _chevronIcon(Icons.chevron_left_rounded, 0.7),
-                  _chevronIcon(Icons.chevron_left_rounded, 0.4),
+                  _chevronIcon(Icons.chevron_right_rounded, 1.0),
+                  _chevronIcon(Icons.chevron_right_rounded, 0.7),
+                  _chevronIcon(Icons.chevron_right_rounded, 0.4),
                 ],
               ),
               const Gap(4),
@@ -427,7 +425,10 @@ class _ArCameraViewState extends State<ArCameraView>
   }
 
   Widget _chevronIcon(IconData icon, double opacityMultiplier) {
-    final double op = (_arrowAnimation.value * opacityMultiplier).clamp(0.2, 1.0);
+    final double op = (_arrowAnimation.value * opacityMultiplier).clamp(
+      0.2,
+      1.0,
+    );
     return Icon(
       icon,
       color: Colors.amber.withAlpha((op * 255).toInt()),
@@ -483,10 +484,7 @@ class _ArCameraViewState extends State<ArCameraView>
           width: 1,
         ),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(100),
-            blurRadius: 10,
-          ),
+          BoxShadow(color: Colors.black.withAlpha(100), blurRadius: 10),
         ],
       ),
       child: Row(
@@ -495,7 +493,8 @@ class _ArCameraViewState extends State<ArCameraView>
           // زاوية القبلة
           _hudItem(
             title: 'زاوية القبلة',
-            value: '${widget.controller.qiblaBearing.value.toStringAsFixed(1)}°',
+            value:
+                '${widget.controller.qiblaBearing.value.toStringAsFixed(1)}°',
             icon: Icons.explore_rounded,
           ),
 
@@ -505,7 +504,8 @@ class _ArCameraViewState extends State<ArCameraView>
           // المسافة إلى الكعبة
           _hudItem(
             title: 'المسافة لمكة',
-            value: '${widget.controller.distanceToKaabaKm.value.toStringAsFixed(0)} كم',
+            value:
+                '${widget.controller.distanceToKaabaKm.value.toStringAsFixed(0)} كم',
             icon: Icons.near_me_rounded,
           ),
 
@@ -517,7 +517,9 @@ class _ArCameraViewState extends State<ArCameraView>
             title: 'الحالة',
             value: isAligned
                 ? 'مضبوط ✓'
-                : (diff > 0 ? 'يمين +${diff.toStringAsFixed(0)}°' : 'يسار -${diff.abs().toStringAsFixed(0)}°'),
+                : (diff > 0
+                      ? 'يمين +${diff.toStringAsFixed(0)}°'
+                      : 'يسار -${diff.abs().toStringAsFixed(0)}°'),
             icon: isAligned ? Icons.verified_rounded : Icons.sync_rounded,
             valueColor: isAligned ? const Color(0xFF00E676) : Colors.amber,
           ),

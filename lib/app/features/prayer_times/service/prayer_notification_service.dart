@@ -282,16 +282,16 @@ class PrayerNotificationService extends GetxService {
             notificationTitle =
                 'اقتراب موعد أذان ${prayer.arabicName} (قبل $mins د)';
             notificationBody =
-                'متبقي $mins دقيقة على دخول وقت ${prayer.arabicName} (${voice.name})';
+                'متبقي $mins دقيقة على دخول وقت ${prayer.arabicName}';
           } else if (prayer.notificationOffsetMinutes > 0) {
             final mins = prayer.notificationOffsetMinutes;
             notificationTitle =
                 'تنبيه أذان ${prayer.arabicName} (+$mins د)';
             notificationBody =
-                'مضى $mins دقيقة على دخول وقت ${prayer.arabicName} (${voice.name})';
+                'مضى $mins دقيقة على دخول وقت ${prayer.arabicName}';
           } else {
             notificationTitle = 'حان الآن موعد أذان ${prayer.arabicName}';
-            notificationBody = 'حي على الصلاة، حي على الفلاح (${voice.name})';
+            notificationBody = 'حي على الصلاة، حي على الفلاح';
           }
 
           await _notificationsPlugin.zonedSchedule(
@@ -318,7 +318,7 @@ class PrayerNotificationService extends GetxService {
                 ],
               ),
               iOS: DarwinNotificationDetails(
-                sound: '$rawSound.mp3',
+                sound: '$rawSound.wav',
                 presentAlert: true,
                 presentBadge: true,
                 presentSound: true,
@@ -360,15 +360,15 @@ class PrayerNotificationService extends GetxService {
       final targetChannelId = 'prayer_times_channel_$rawSound';
 
       String title = 'حان الآن موعد أذان ${prayer.arabicName}';
-      String body = 'حي على الصلاة، حي على الفلاح (${voice.name})';
+      String body = 'حي على الصلاة، حي على الفلاح';
       if (prayer.notificationOffsetMinutes < 0) {
         final mins = prayer.notificationOffsetMinutes.abs();
         title = 'اقتراب موعد أذان ${prayer.arabicName} (قبل $mins د)';
-        body = 'تذكير بالاستعداد لصلاة ${prayer.arabicName} (${voice.name})';
+        body = 'تذكير بالاستعداد لصلاة ${prayer.arabicName}';
       } else if (prayer.notificationOffsetMinutes > 0) {
         final mins = prayer.notificationOffsetMinutes;
         title = 'تنبيه أذان ${prayer.arabicName} (+$mins د)';
-        body = 'مضى $mins دقيقة على موعد أذان ${prayer.arabicName} (${voice.name})';
+        body = 'مضى $mins دقيقة على موعد أذان ${prayer.arabicName}';
       }
 
       await _notificationsPlugin.show(
@@ -393,10 +393,11 @@ class PrayerNotificationService extends GetxService {
             ],
           ),
           iOS: DarwinNotificationDetails(
-            sound: '$rawSound.mp3',
+            sound: '$rawSound.wav',
             presentAlert: true,
             presentBadge: true,
             presentSound: true,
+            interruptionLevel: InterruptionLevel.timeSensitive,
           ),
         ),
       );

@@ -51,7 +51,12 @@ class BookCover3D extends StatelessWidget {
         final actualWidth = width ?? constraints.maxWidth;
 
         // محاسبه ضخامت متناسب در صورت ابعاد کوچک
-        final effectiveThickness = (actualWidth * 0.045).clamp(4.0, pageThickness);
+        final maxThickness = pageThickness < 2.0 ? 2.0 : pageThickness;
+        final minThickness = maxThickness < 4.0 ? maxThickness : 4.0;
+        final effectiveThickness = (actualWidth.isFinite
+                ? actualWidth * 0.045
+                : maxThickness)
+            .clamp(minThickness, maxThickness);
 
         return Stack(
           clipBehavior: Clip.none,

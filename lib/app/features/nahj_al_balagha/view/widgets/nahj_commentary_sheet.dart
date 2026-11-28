@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:zoom_tap_animation/zoom_tap_animation.dart';
 import '../../controller/nahj_reader_controller.dart';
-import '../../data/models/nahj_commentator_model.dart';
 
 class NahjCommentarySheet extends StatelessWidget {
   final NahjReaderController controller;
@@ -13,6 +12,7 @@ class NahjCommentarySheet extends StatelessWidget {
   const NahjCommentarySheet({super.key, required this.controller});
 
   static void show(BuildContext context, NahjReaderController controller) {
+    controller.ensureCommentaryLoaded();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -131,43 +131,20 @@ class NahjCommentarySheet extends StatelessWidget {
                                 : (isDark ? Colors.white12 : Colors.grey.shade300),
                           ),
                         ),
-                        child: Row(
-                          children: [
-                            Text(
-                              commentator.nameArabic,
-                              style: TextStyle(
-                                fontFamily: 'IBMPlexSansArabic',
-                                fontSize: 12,
-                                fontWeight: isSelected
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                                color: isSelected
-                                    ? Colors.white
-                                    : (isDark ? Colors.grey[300] : Colors.grey[800]),
-                              ),
+                        child: Center(
+                          child: Text(
+                            commentator.nameArabic,
+                            style: TextStyle(
+                              fontFamily: 'IBMPlexSansArabic',
+                              fontSize: 12,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                              color: isSelected
+                                  ? Colors.white
+                                  : (isDark ? Colors.grey[300] : Colors.grey[800]),
                             ),
-                            const Gap(4),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 1,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? Colors.white24
-                                    : (isDark ? Colors.white10 : Colors.grey.shade300),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                commentator.language.toUpperCase(),
-                                style: TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.bold,
-                                  color: isSelected ? Colors.white : Colors.grey[600],
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
@@ -235,6 +212,8 @@ class NahjCommentarySheet extends StatelessWidget {
                         ),
                         child: Text(
                           text.replaceAll('\r', ''),
+                          textAlign: TextAlign.justify,
+                          textDirection: TextDirection.rtl,
                           style: TextStyle(
                             fontFamily: 'IBMPlexSansArabic',
                             fontSize: 15,

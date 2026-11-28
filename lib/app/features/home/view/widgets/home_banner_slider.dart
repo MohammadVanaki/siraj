@@ -84,7 +84,7 @@ class _HomeBannerSliderState extends State<HomeBannerSlider> {
       'onTap': () => Get.toNamed(Routes.mafatihAlJinan),
     },
     {
-      'tag': 'المشاريع الولائية',
+      'tag': 'الختمات والأذكار',
       'title': 'مشروع عهد الأربعين',
       'subtitle': 'برنامج ختم الصلوات ومتابعة الأوراد اليومية المباركة',
       'buttonText': 'متابعة العهد',

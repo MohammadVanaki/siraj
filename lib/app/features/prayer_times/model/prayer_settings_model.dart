@@ -16,7 +16,7 @@ extension PrayerCalculationMethodTypeExtension on PrayerCalculationMethodType {
   String get title {
     switch (this) {
       case PrayerCalculationMethodType.tehran:
-        return 'طريقة طهران / لواء قم (الشيعة الإمامية)';
+        return 'الشيعة الإمامية (طهران - معهد الجيوفيزياء)';
       case PrayerCalculationMethodType.ummAlQura:
         return 'أم القرى (مكة المكرمة)';
       case PrayerCalculationMethodType.muslimWorldLeague:
@@ -69,8 +69,10 @@ class PrayerSettingsModel {
   bool hasResolvedLocation;
   String? timeZoneId;
   int? utcOffsetSeconds;
-  Map<String, bool> enabledPrayers; // e.g. {'fajr': true, 'dhuhr': true, 'maghrib': true}
-  Map<String, int> prayerOffsets; // e.g. {'fajr': -5, 'dhuhr': 0, 'maghrib': 4} (in minutes)
+  Map<String, bool>
+  enabledPrayers; // e.g. {'fajr': true, 'dhuhr': true, 'maghrib': true}
+  Map<String, int>
+  prayerOffsets; // e.g. {'fajr': -5, 'dhuhr': 0, 'maghrib': 4} (in minutes)
   bool playFullAdhan;
   double volume;
   String adhanVoiceId;
@@ -89,22 +91,18 @@ class PrayerSettingsModel {
     this.playFullAdhan = true,
     this.volume = 1.0,
     this.adhanVoiceId = 'moazenzadeh',
-  })  : enabledPrayers = enabledPrayers ??
-            {
-              'fajr': true,
-              'dhuhr': true,
-              'asr': false,
-              'maghrib': true,
-              'isha': false,
-            },
-        prayerOffsets = prayerOffsets ??
-            {
-              'fajr': 0,
-              'dhuhr': 0,
-              'asr': 0,
-              'maghrib': 0,
-              'isha': 0,
-            };
+  }) : enabledPrayers =
+           enabledPrayers ??
+           {
+             'fajr': true,
+             'dhuhr': true,
+             'asr': false,
+             'maghrib': true,
+             'isha': false,
+           },
+       prayerOffsets =
+           prayerOffsets ??
+           {'fajr': 0, 'dhuhr': 0, 'asr': 0, 'maghrib': 0, 'isha': 0};
 
   int getOffsetFor(String prayerKey) => prayerOffsets[prayerKey] ?? 0;
 
@@ -128,7 +126,8 @@ class PrayerSettingsModel {
 
   factory PrayerSettingsModel.fromJson(Map<String, dynamic> json) {
     final storedMethodIndex = json['methodType'] as int?;
-    final safeMethod = (storedMethodIndex != null &&
+    final safeMethod =
+        (storedMethodIndex != null &&
             storedMethodIndex >= 0 &&
             storedMethodIndex < PrayerCalculationMethodType.values.length)
         ? PrayerCalculationMethodType.values[storedMethodIndex]

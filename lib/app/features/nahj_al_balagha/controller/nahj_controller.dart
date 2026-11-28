@@ -30,6 +30,38 @@ class NahjController extends GetxController {
 
   final ScrollController scrollController = ScrollController();
   Timer? _debounceTimer;
+  final Map<String, List<NahjEntryModel>> _categorySearchCache = {};
+
+  /// حذف اعراب، تشدید، تنوین و تطویل و یکسان‌سازی حروف عربی برای جستجوی دقیق بدون اعراب
+  static String normalizeArabic(String text) {
+    return text
+        .replaceAll(
+          RegExp(
+            r'[\u064B-\u065F\u0670\u0640\u06D6-\u06ED\u200C\u200D\u200E\u200F\uFEFF]',
+          ),
+          '',
+        )
+        .replaceAll(RegExp(r'[أإآٱ]'), 'ا')
+        .replaceAll('ى', 'ي')
+        .replaceAll('ئ', 'ي')
+        .replaceAll('ؤ', 'و')
+        .replaceAll('ة', 'ه')
+        .replaceAll('ک', 'ك')
+        .replaceAll('ی', 'ي')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim()
+        .toLowerCase();
+  }
+
+  /// حذف اعراب و تبدیل حروف فارسی به عربی برای ارسال به API
+  static String _stripDiacritics(String text) {
+    return text
+        .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]'), '')
+        .replaceAll('ک', 'ك')
+        .replaceAll('ی', 'ي')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+  }
 
   static const List<NahjCategoryModel> defaultFallbackCategories = [
     NahjCategoryModel(slug: 'sermons', titleArabic: 'الخطب', count: 240),
@@ -138,19 +170,56 @@ class NahjController extends GetxController {
 
     try {
       hasError.value = false;
-      final result = await repository.getEntries(
+      final rawQuery = searchQuery.value.trim();
+      final String? strippedQuery =
+          rawQuery.isNotEmpty ? _stripDiacritics(rawQuery) : null;
+
+      var result = await repository.getEntries(
         category: selectedCategory.value,
         page: currentPage.value,
         limit: 20,
-        q: searchQuery.value.trim().isNotEmpty
-            ? searchQuery.value.trim()
+        q: strippedQuery != null && strippedQuery.isNotEmpty
+            ? strippedQuery
             : null,
       );
 
-      final List<NahjEntryModel> list =
+      List<NahjEntryModel> list =
           (result['entries'] as List<NahjEntryModel>?) ?? [];
-      final bool more = result['hasMore'] == true;
-      final int total = (result['total'] as int?) ?? list.length;
+      bool more = result['hasMore'] == true;
+      int total = (result['total'] as int?) ?? list.length;
+
+      // اگر جستجو در صفحه اول نتیجه‌ای نداد، با نرمال‌سازی الف/همزه/هاء یا جستجوی محلی بدون اعراب تلاش کن
+      if (reset && strippedQuery != null && strippedQuery.isNotEmpty && list.isEmpty) {
+        final alefNormalized = strippedQuery
+            .replaceAll(RegExp(r'[أإآٱ]'), 'ا')
+            .replaceAll('ى', 'ي')
+            .replaceAll('ة', 'ه');
+
+        if (alefNormalized != strippedQuery) {
+          result = await repository.getEntries(
+            category: selectedCategory.value,
+            page: 1,
+            limit: 20,
+            q: alefNormalized,
+          );
+          list = (result['entries'] as List<NahjEntryModel>?) ?? [];
+          more = result['hasMore'] == true;
+          total = (result['total'] as int?) ?? list.length;
+        }
+
+        if (list.isEmpty) {
+          final normQ = normalizeArabic(rawQuery);
+          final allCat = await _getAllCategoryEntries(selectedCategory.value);
+          list = allCat.where((e) {
+            final haystack = normalizeArabic(
+              '${e.titleArabic} ${e.excerptArabic ?? ''} ${e.bodyArabic ?? ''}',
+            );
+            return haystack.contains(normQ);
+          }).toList();
+          more = false;
+          total = list.length;
+        }
+      }
 
       if (reset) {
         entries.assignAll(list);
@@ -203,16 +272,46 @@ class NahjController extends GetxController {
     _loadBookmarks();
   }
 
+  Future<List<NahjEntryModel>> _getAllCategoryEntries(String category) async {
+    if (_categorySearchCache.containsKey(category)) {
+      return _categorySearchCache[category]!;
+    }
+    final List<NahjEntryModel> collected = [];
+    try {
+      int page = 1;
+      bool hasMorePages = true;
+      while (hasMorePages && page <= 10) {
+        final res = await repository.remoteDataSource.getEntries(
+          category: category,
+          page: page,
+          limit: 100,
+        );
+        final items = (res['entries'] as List<NahjEntryModel>?) ?? [];
+        if (items.isEmpty) break;
+        collected.addAll(items);
+        hasMorePages = res['hasMore'] == true;
+        page++;
+      }
+    } catch (_) {
+      collected.addAll(repository.localDataSource.getCachedEntries(category));
+    }
+    if (collected.isNotEmpty) {
+      _categorySearchCache[category] = collected;
+    }
+    return collected;
+  }
+
   List<NahjEntryModel> get displayedEntries {
     if (showOnlyBookmarks.value) {
       if (searchQuery.value.trim().isEmpty) {
         return bookmarkedEntries;
       }
-      final query = searchQuery.value.trim().toLowerCase();
+      final query = normalizeArabic(searchQuery.value);
       return bookmarkedEntries.where((e) {
-        return e.titleArabic.toLowerCase().contains(query) ||
-            (e.excerptArabic?.toLowerCase().contains(query) ?? false) ||
-            (e.bodyArabic?.toLowerCase().contains(query) ?? false);
+        final haystack = normalizeArabic(
+          '${e.titleArabic} ${e.excerptArabic ?? ''} ${e.bodyArabic ?? ''}',
+        );
+        return haystack.contains(query);
       }).toList();
     }
     return entries;

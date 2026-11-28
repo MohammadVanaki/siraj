@@ -118,6 +118,19 @@ class SettingsController extends GetxController {
     super.onInit();
     isNotificationsEnabled.value =
         Constants.localStorage.read('notifications_enabled') ?? true;
+
+    // یک‌بار ریست کردن کش تم قبلی برای کاربرانی که نسخه قبلی (تم پیش‌فرض ۱) را نصب داشتند
+    final bool hasMigratedDefaultTheme =
+        Constants.localStorage.read('theme_default_v2_migrated') ?? false;
+    if (!hasMigratedDefaultTheme) {
+      Constants.localStorage.remove('themeIndex');
+      Constants.localStorage.remove('theme_primary');
+      Constants.localStorage.remove('theme_onPrimary');
+      Constants.localStorage.remove('theme_surface');
+      Constants.localStorage.remove('isDarkMode');
+      Constants.localStorage.write('theme_default_v2_migrated', true);
+    }
+
     isDarkMode.value = Constants.localStorage.read('isDarkMode') ?? false;
     themeIndex.value = Constants.localStorage.read('themeIndex') ?? 0;
 
@@ -197,6 +210,10 @@ class SettingsController extends GetxController {
     this.isDarkMode.value = isDarkMode;
     themeIndex.value = themeindex;
     selectedColorScheme.value = scheme;
+
+    debugPrint(
+      '🎨 Theme Active => index: $themeindex | isDarkMode: $isDarkMode | isInitial: $isInitial | primary: ${scheme.primary} | onPrimary: ${scheme.onPrimary} | surface: ${scheme.surface}',
+    );
 
     // ذخیره در پس‌زمینه بدون بلاک کردن فریم رندر دکمه
     Future.microtask(() {
