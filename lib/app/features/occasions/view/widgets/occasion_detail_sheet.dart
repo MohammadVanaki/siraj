@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:mawsueat/app/core/utils/share_helper.dart';
 import 'package:zoom_tap_animation/zoom_tap_animation.dart';
 import '../../data/occasions_dataset.dart';
 import '../../model/occasion_model.dart';
@@ -331,7 +331,11 @@ class OccasionDetailSheet extends StatelessWidget {
                         '${occasion.description}\n\n'
                         '${occasion.recommendedActs.isNotEmpty ? "✨ الأعمال المستحبة:\n" + occasion.recommendedActs.map((a) => "• $a").join("\n") : ""}\n\n'
                         'تطبيق السراج';
-                    Share.share(shareText, subject: occasion.title);
+                    ShareHelper.shareText(
+                      shareText,
+                      subject: occasion.title,
+                      context: context,
+                    );
                   },
                   child: Container(
                     height: 44,

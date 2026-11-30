@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:mawsueat/app/features/library/data/models/book_entry_model.dart';
 import 'package:mawsueat/app/features/library/data/repositories/library_repository.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:mawsueat/app/core/utils/share_helper.dart';
 
 class EncyclopediaEntryController extends GetxController {
   final LibraryRepository _repository;
@@ -94,6 +94,6 @@ class EncyclopediaEntryController extends GetxController {
     if (current == null) return;
 
     final content = '📖 ${current.title}\n${current.bookTitle != null ? 'من (${current.bookTitle})\n' : ''}\n${current.text}';
-    Share.share(content, subject: current.title);
+    ShareHelper.shareText(content, subject: current.title);
   }
 }

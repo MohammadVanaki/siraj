@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:mawsueat/app/core/utils/share_helper.dart';
 import '../data/models/nahj_commentary_model.dart';
 import '../data/models/nahj_commentator_model.dart';
 import '../data/models/nahj_entry_model.dart';
@@ -265,6 +265,6 @@ class NahjReaderController extends GetxController {
 
     buffer.writeln('\nمقتبس من تطبيق السراج المبارك');
 
-    Share.share(buffer.toString(), subject: current.titleArabic);
+    ShareHelper.shareText(buffer.toString(), subject: current.titleArabic);
   }
 }

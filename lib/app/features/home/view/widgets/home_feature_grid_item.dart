@@ -34,7 +34,7 @@ class HomeFeatureGridItem extends StatelessWidget {
       begin: 1.0,
       end: 0.94,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
         decoration: BoxDecoration(
           color: isDark ? Colors.white.withAlpha(10) : brandColor.withAlpha(8),
           borderRadius: BorderRadius.circular(16),
@@ -51,8 +51,8 @@ class HomeFeatureGridItem extends StatelessWidget {
           children: [
             // Icon container with soft circular ambient backdrop
             Container(
-              width: 54,
-              height: 54,
+              width: 82,
+              height: 82,
               decoration: BoxDecoration(
                 color: isDark
                     ? Colors.white.withAlpha(10)
@@ -70,8 +70,8 @@ class HomeFeatureGridItem extends StatelessWidget {
                 child: isSvg
                     ? SvgPicture.asset(
                         iconPath,
-                        width: 44,
-                        height: 44,
+                        width: 52,
+                        height: 52,
                         colorFilter: ColorFilter.mode(
                           brandColor,
                           BlendMode.srcIn,
@@ -79,23 +79,21 @@ class HomeFeatureGridItem extends StatelessWidget {
                       )
                     : Image.asset(
                         iconPath,
-                        width: 48,
-                        height: 48,
+                        width: 56,
+                        height: 56,
                         fit: BoxFit.contain,
-                        cacheWidth: 124,
-                        cacheHeight: 124,
                         filterQuality: FilterQuality.medium,
                         errorBuilder: (context, error, stackTrace) {
                           return Icon(
                             Icons.auto_stories_rounded,
-                            size: 38,
+                            size: 46,
                             color: brandColor,
                           );
                         },
                       ),
               ),
             ),
-            const Gap(6),
+            const Gap(4),
             // Title
             Flexible(
               child: Text(

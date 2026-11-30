@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:mawsueat/app/features/istikhara/data/models/istikhara_model.dart';
 import 'package:mawsueat/app/features/istikhara/data/repositories/istikhara_repository.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:mawsueat/app/core/utils/share_helper.dart';
 
 class IstikharaController extends GetxController {
   final IstikharaRepository _repository;
@@ -108,6 +108,6 @@ ${current.generalAdvice}
 ${current.workAdvice != null && current.workAdvice!.isNotEmpty ? '💼 العمل: ${current.workAdvice}\n' : ''}${current.marriageAdvice != null && current.marriageAdvice!.isNotEmpty ? '💍 الزواج: ${current.marriageAdvice}' : ''}
 ''';
 
-    Share.share(text, subject: 'نتيجة الاستخارة');
+    ShareHelper.shareText(text, subject: 'نتيجة الاستخارة');
   }
 }

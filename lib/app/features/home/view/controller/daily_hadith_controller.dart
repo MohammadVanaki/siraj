@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:mawsueat/app/features/home/data/models/daily_hadith_model.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:mawsueat/app/core/utils/share_helper.dart';
 
 class DailyHadithController extends GetxController {
   // Observable state for the current daily hadith
@@ -134,7 +134,7 @@ class DailyHadithController extends GetxController {
 
   /// Share current hadith
   void shareHadith() {
-    Share.share(currentHadith.value.fullShareText);
+    ShareHelper.shareText(currentHadith.value.fullShareText);
   }
 
   /// Copy hadith text to clipboard

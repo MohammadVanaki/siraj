@@ -7,7 +7,7 @@ import 'package:mawsueat/app/features/quran/data/data_sources/surah_constants.da
 import 'package:mawsueat/app/features/quran/data/models/ayah_model.dart';
 import 'package:mawsueat/app/features/quran/data/models/tafsir_source.dart';
 import 'package:mawsueat/app/features/quran/data/repositories/quran_repository.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:mawsueat/app/core/utils/share_helper.dart';
 import 'package:zoom_tap_animation/zoom_tap_animation.dart';
 import 'tafsir_selector_sheet.dart';
 
@@ -486,7 +486,10 @@ class _TafsirBottomSheetState extends State<TafsirBottomSheet> {
                             final tafsirName = _selectedTafsir.name;
                             final textToShare =
                                 '﴿ ${widget.ayah.displayArabicText} ﴾\n\n$tafsirName:\n${_tafsirText ?? ""}\n\n[سورة $surahName - آية ${widget.ayah.numberInSurah}]\nعبر تطبيق السراج';
-                            Share.share(textToShare);
+                            ShareHelper.shareText(
+                              textToShare,
+                              context: context,
+                            );
                           },
                           child: Padding(
                             padding: const EdgeInsets.all(6),

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:mawsueat/app/core/utils/share_helper.dart';
 import 'package:zoom_tap_animation/zoom_tap_animation.dart';
 import '../../../../core/common/widgets/custom_app_bar.dart';
 import '../../controller/juz_detail_controller.dart';
@@ -410,7 +410,9 @@ class JuzDetailPage extends StatelessWidget {
                   label: 'مشاركة',
                   onTap: () {
                     Navigator.pop(ctx);
-                    Share.share('﴿ ${ayah.text} ﴾\n[سورة ${surah?.name ?? ""} - الآية ${ayah.numberInSurah}]\n\nعبر تطبيق السراج');
+                    ShareHelper.shareText(
+                      '﴿ ${ayah.text} ﴾\n[سورة ${surah?.name ?? ""} - الآية ${ayah.numberInSurah}]\n\nعبر تطبيق السراج',
+                    );
                   },
                   colorScheme: colorScheme,
                 ),

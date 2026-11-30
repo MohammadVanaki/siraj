@@ -366,7 +366,7 @@ class HomeDashboardPage extends StatelessWidget {
                               crossAxisCount: 3,
                               crossAxisSpacing: 10,
                               mainAxisSpacing: 10,
-                              childAspectRatio: 0.98,
+                              childAspectRatio: 0.78,
                             ),
                         itemBuilder: (context, index) {
                           final item = featuresList[index];

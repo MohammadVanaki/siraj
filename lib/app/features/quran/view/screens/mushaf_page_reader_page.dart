@@ -7,7 +7,7 @@ import 'package:mawsueat/app/features/quran/controller/mushaf_page_reader_contro
 import 'package:mawsueat/app/features/quran/data/data_sources/surah_constants.dart';
 import 'package:mawsueat/app/features/quran/data/models/ayah_model.dart';
 import 'package:mawsueat/app/features/quran/data/models/surah_model.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:mawsueat/app/core/utils/share_helper.dart';
 import 'package:zoom_tap_animation/zoom_tap_animation.dart';
 import '../../../../core/common/widgets/custom_app_bar.dart';
 
@@ -757,7 +757,7 @@ class MushafPageReaderPage extends StatelessWidget {
                   label: 'مشاركة',
                   onTap: () {
                     Navigator.pop(ctx);
-                    Share.share(
+                    ShareHelper.shareText(
                       '﴿ ${ayah.text} ﴾\n[سورة ${surah?.name ?? ""} - الآية ${ayah.numberInSurah}]\n\nعبر تطبيق السراج',
                     );
                   },

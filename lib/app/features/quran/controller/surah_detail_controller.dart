@@ -3,7 +3,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:mawsueat/app/core/utils/share_helper.dart';
 import 'package:mawsueat/app/core/common/constants/constants.dart';
 import '../data/data_sources/surah_constants.dart';
 import '../data/models/ayah_model.dart';
@@ -665,6 +665,6 @@ class SurahDetailController extends GetxController {
   void shareAyah(AyahModel ayah) {
     final text =
         '﴿ ${ayah.text} ﴾\n[سورة ${surah.name} - الآية ${ayah.numberInSurah}]\n\nعبر تطبيق السراج';
-    Share.share(text);
+    ShareHelper.shareText(text);
   }
 }

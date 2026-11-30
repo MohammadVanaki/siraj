@@ -9,7 +9,7 @@ import 'package:mawsueat/app/features/home/repository/modal_comment.dart';
 import 'package:mawsueat/app/features/home/view/controller/content_controller.dart';
 import 'package:mawsueat/app/features/home/view/screens/content_page.dart';
 import 'package:mawsueat/app/features/setting/view/controller/settings_controller.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:mawsueat/app/core/utils/share_helper.dart';
 
 abstract class SubjectListItem {}
 
@@ -913,7 +913,10 @@ class SubItemAccordionWidget extends StatelessWidget {
                               // دکمه اشتراک‌گذاری
                               TextButton.icon(
                                 onPressed: () {
-                                  Share.share('$subTitle\n\n$cleanText');
+                                  ShareHelper.shareText(
+                                    '$subTitle\n\n$cleanText',
+                                    context: context,
+                                  );
                                 },
                                 icon: const Icon(Icons.share, size: 16),
                                 label: const Text(

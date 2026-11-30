@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import 'package:mawsueat/app/features/gallery/data/models/gallery_category_model.dart';
 import 'package:mawsueat/app/features/gallery/data/models/gallery_item_model.dart';
 import 'package:mawsueat/app/features/gallery/data/repositories/gallery_repository.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:mawsueat/app/core/utils/share_helper.dart';
 
 class GalleryController extends GetxController {
   final GalleryRepository _repository;
@@ -147,7 +147,7 @@ ${item.subtitle != null ? '📌 ${item.subtitle}\n' : ''}
 
 تطبيق السراج - نورٌ وقربٌ وسكينة
 ''';
-    Share.share(text, subject: item.title);
+    ShareHelper.shareText(text, subject: item.title);
   }
 
   void copyImageUrl(GalleryItemModel item) {

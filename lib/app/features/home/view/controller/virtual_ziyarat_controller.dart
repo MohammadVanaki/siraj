@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:mawsueat/app/core/services/app_location_compass_service.dart';
 import 'package:mawsueat/app/features/home/data/models/virtual_ziyarat_model.dart';
@@ -172,17 +171,39 @@ class VirtualZiyaratController extends GetxController {
     fetchRemoteLocations();
   }
 
-  /// دریافت لیست مکان‌های زیارت از سرور
+  /// دریافت لیست مکان‌های زیارت از سرور و ادغام با لیست پیش‌فرض
   Future<void> fetchRemoteLocations() async {
     isLoadingLocations.value = true;
     try {
       final remoteLocations = await _repository.getLocations();
       if (remoteLocations.isNotEmpty) {
-        // تلفیق یا جایگزینی با داده‌های سرور
-        shrines.assignAll(remoteLocations);
+        final merged = <VirtualZiyaratModel>[];
 
-        // به‌روزرسانی بارگاه انتخابی فعلی در صورت وجود در لیست سرور
-        final matching = remoteLocations.firstWhereOrNull(
+        for (final remote in remoteLocations) {
+          final fallback = defaultShrines.firstWhereOrNull(
+            (d) => d.id == remote.id || d.slug == remote.slug,
+          );
+          if (remote.readings.isEmpty && fallback != null && fallback.readings.isNotEmpty) {
+            merged.add(remote.copyWith(readings: fallback.readings));
+          } else {
+            merged.add(remote);
+          }
+        }
+
+        // حفظ سایر بارگاه‌های پیش‌فرض در صورتی که در پاسخ سرور نباشند
+        for (final def in defaultShrines) {
+          final alreadyAdded = merged.any(
+            (m) => m.id == def.id || m.slug == def.slug,
+          );
+          if (!alreadyAdded) {
+            merged.add(def);
+          }
+        }
+
+        shrines.assignAll(merged);
+
+        // به‌روزرسانی بارگاه انتخابی فعلی در صورت وجود در لیست ادغام‌شده
+        final matching = merged.firstWhereOrNull(
           (loc) =>
               loc.id == currentShrine.value.id ||
               loc.slug == currentShrine.value.slug,
@@ -191,14 +212,17 @@ class VirtualZiyaratController extends GetxController {
         if (matching != null) {
           currentShrine.value = matching;
         } else {
-          currentShrine.value = remoteLocations.first;
+          currentShrine.value = merged.first;
         }
 
         _recalculateBearingAndDistance();
 
-        // دریافت متون قرائت‌ها برای بارگاه انتخاب شده
-        if (currentShrine.value.readings.isEmpty) {
-          loadShrineDetails(currentShrine.value.id);
+        // دریافت متون قرائت‌ها از سرور برای بارگاه انتخاب‌شده (در صورت وجود در سرور)
+        final isRemoteShrine = remoteLocations.any(
+          (r) => r.id == currentShrine.value.id,
+        );
+        if (isRemoteShrine) {
+          await loadShrineDetails(currentShrine.value.id);
         }
       }
     } catch (e) {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:mawsueat/app/core/utils/share_helper.dart';
 import '../data/models/sahifa_dua_model.dart';
 import '../data/repositories/sahifa_repository.dart';
 import 'sahifa_controller.dart';
@@ -170,6 +170,6 @@ class SahifaReaderController extends GetxController {
   void shareDua() {
     if (dua.value == null) return;
     final text = '${dua.value!.titleArabic}\n\n${dua.value!.bodyArabic}\n\n— الصحيفة السجادية المباركة | تطبيق السراج';
-    Share.share(text, subject: dua.value!.titleArabic);
+    ShareHelper.shareText(text, subject: dua.value!.titleArabic);
   }
 }
