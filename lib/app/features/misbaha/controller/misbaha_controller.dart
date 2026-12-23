@@ -8,6 +8,8 @@ import 'package:mawsueat/app/features/misbaha/model/dhikr_item.dart';
 
 class MisbahaController extends GetxController {
   static MisbahaController get to => Get.find<MisbahaController>();
+  static const MethodChannel _hapticsChannel =
+      MethodChannel('com.dijlah.alseraj/haptics');
 
   final GetStorage _storage = GetStorage();
 
@@ -138,12 +140,21 @@ class MisbahaController extends GetxController {
     // Play click sound using AudioPlayer pool
     _playClickSound();
 
-    // Haptic feedback
+    // Haptic feedback (works even when phone is on silent)
     if (isVibrationEnabled.value) {
-      if (target > 0 && currentCount.value >= target) {
-        HapticFeedback.heavyImpact();
+      final int count = currentCount.value;
+      final bool isTargetReached = target > 0 && count >= target;
+      final bool isSeparatorReached = !isTargetReached &&
+          (selectedDhikr.value.id == 'zahra'
+              ? (count == 34 || count == 67)
+              : (count > 0 && count % 33 == 0));
+
+      if (isTargetReached) {
+        _triggerHaptic('complete', fallbackPulses: 3);
+      } else if (isSeparatorReached) {
+        _triggerHaptic('separator', fallbackPulses: 2);
       } else {
-        HapticFeedback.selectionClick();
+        _triggerHaptic('tick', fallbackPulses: 1);
       }
     }
 
@@ -151,6 +162,36 @@ class MisbahaController extends GetxController {
     if (target > 0 && currentCount.value >= target) {
       roundCount.value++;
       currentCount.value = 0;
+    }
+  }
+
+  Future<void> _triggerHaptic(
+    String type, {
+    required int fallbackPulses,
+  }) async {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        await _hapticsChannel.invokeMethod<bool>(type);
+        return;
+      } catch (e) {
+        debugPrint('Native haptic fallback ($type): $e');
+      }
+    }
+
+    if (fallbackPulses <= 1) {
+      await HapticFeedback.selectionClick();
+      return;
+    }
+
+    for (int i = 0; i < fallbackPulses; i++) {
+      if (i > 0) {
+        await Future.delayed(const Duration(milliseconds: 115));
+      }
+      if (i == fallbackPulses - 1 && fallbackPulses >= 3) {
+        await HapticFeedback.vibrate();
+      } else {
+        await HapticFeedback.heavyImpact();
+      }
     }
   }
 

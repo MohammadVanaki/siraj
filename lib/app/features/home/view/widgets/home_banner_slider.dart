@@ -85,7 +85,7 @@ class _HomeBannerSliderState extends State<HomeBannerSlider> {
     },
     {
       'tag': 'الختمات والأذكار',
-      'title': 'مشروع عهد الأربعين',
+      'title': 'مشروع عهد الأربعون',
       'subtitle': 'برنامج ختم الصلوات ومتابعة الأوراد اليومية المباركة',
       'buttonText': 'متابعة العهد',
       'icon': 'assets/icons/Arbaeen.png',

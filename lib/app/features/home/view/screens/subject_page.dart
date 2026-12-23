@@ -86,6 +86,9 @@ class _SubjectPageState extends State<SubjectPage> {
   @override
   Widget build(BuildContext context) {
     final ContentController contentController = Get.find<ContentController>();
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
 
     return Obx(() {
       final filteredList = contentController.filteredGroups;
@@ -179,8 +182,8 @@ class _SubjectPageState extends State<SubjectPage> {
                   hintText: scope == SearchScope.titles
                       ? 'بحث في العناوین والأبواب...'
                       : 'بحث في نصوص ومحتوى الکتب...',
-                  hintStyle: const TextStyle(
-                    color: Colors.black38,
+                  hintStyle: TextStyle(
+                    color: isDark ? Colors.white38 : Colors.black38,
                     fontSize: 13,
                   ),
                   prefixIcon: PopupMenuButton<SearchScope>(
@@ -204,8 +207,8 @@ class _SubjectPageState extends State<SubjectPage> {
                               Icons.title_rounded,
                               size: 18,
                               color: scope == SearchScope.titles
-                                  ? Theme.of(context).colorScheme.onPrimary
-                                  : Colors.black54,
+                                  ? colorScheme.onPrimary
+                                  : (isDark ? Colors.white70 : Colors.black54),
                             ),
                             const Gap(8),
                             Text(
@@ -217,8 +220,8 @@ class _SubjectPageState extends State<SubjectPage> {
                                     ? FontWeight.bold
                                     : FontWeight.normal,
                                 color: scope == SearchScope.titles
-                                    ? Theme.of(context).colorScheme.onPrimary
-                                    : Colors.black87,
+                                    ? colorScheme.onPrimary
+                                    : (isDark ? Colors.white : Colors.black87),
                               ),
                             ),
                           ],
@@ -233,8 +236,8 @@ class _SubjectPageState extends State<SubjectPage> {
                               Icons.article_outlined,
                               size: 18,
                               color: scope == SearchScope.content
-                                  ? Theme.of(context).colorScheme.onPrimary
-                                  : Colors.black54,
+                                  ? colorScheme.onPrimary
+                                  : (isDark ? Colors.white70 : Colors.black54),
                             ),
                             const Gap(8),
                             Text(
@@ -246,8 +249,8 @@ class _SubjectPageState extends State<SubjectPage> {
                                     ? FontWeight.bold
                                     : FontWeight.normal,
                                 color: scope == SearchScope.content
-                                    ? Theme.of(context).colorScheme.onPrimary
-                                    : Colors.black87,
+                                    ? colorScheme.onPrimary
+                                    : (isDark ? Colors.white : Colors.black87),
                               ),
                             ),
                           ],
@@ -286,7 +289,7 @@ class _SubjectPageState extends State<SubjectPage> {
                           Container(
                             height: 18,
                             width: 1,
-                            color: Colors.black12,
+                            color: isDark ? Colors.white24 : Colors.black12,
                           ),
                           const Gap(4),
                         ],
@@ -337,27 +340,30 @@ class _SubjectPageState extends State<SubjectPage> {
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: Colors.black26,
+                    borderSide: BorderSide(
+                      color: isDark ? Colors.white24 : Colors.black26,
                       width: 0.8,
                     ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: Colors.black26,
+                    borderSide: BorderSide(
+                      color: isDark ? Colors.white24 : Colors.black26,
                       width: 0.8,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.onPrimary,
+                      color: colorScheme.onPrimary,
                       width: 1.5,
                     ),
                   ),
                 ),
-                style: const TextStyle(fontSize: 14, color: Colors.black87),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
               ),
             ),
           ),
@@ -417,11 +423,12 @@ class _SubjectPageState extends State<SubjectPage> {
   }
 
   Widget _buildGroupLoadingRow(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(vertical: 20),
       decoration: BoxDecoration(
-        color: Colors.grey.shade50,
+        color: isDark ? const Color(0xFF242122) : Colors.grey.shade50,
         borderRadius: const BorderRadius.only(
           bottomLeft: Radius.circular(14),
           bottomRight: Radius.circular(14),
@@ -504,6 +511,7 @@ class _SubjectPageState extends State<SubjectPage> {
                 const Gap(10),
                 Expanded(
                   child: _buildHighlightedText(
+                    context,
                     item.groupTitle,
                     query,
                     isMain: true,
@@ -555,11 +563,12 @@ class _SubjectPageState extends State<SubjectPage> {
     String query,
     ContentController contentController,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: EdgeInsets.only(bottom: item.isLastInGroup ? 8 : 0),
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        color: Colors.grey.shade50,
+        color: isDark ? const Color(0xFF242122) : Colors.grey.shade50,
         borderRadius: item.isLastInGroup
             ? const BorderRadius.only(
                 bottomLeft: Radius.circular(14),
@@ -599,7 +608,11 @@ class _SubjectPageState extends State<SubjectPage> {
             },
           ),
           if (!item.isLastInGroup)
-            const Divider(height: 1, thickness: 0.6, color: Colors.black12),
+            Divider(
+              height: 1,
+              thickness: 0.6,
+              color: isDark ? Colors.white12 : Colors.black12,
+            ),
         ],
       ),
     );
@@ -662,6 +675,9 @@ class SubItemAccordionWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ContentController contentController = Get.find<ContentController>();
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
     final FavoriteController favoriteController =
         Get.isRegistered<FavoriteController>()
         ? Get.find<FavoriteController>()
@@ -677,11 +693,16 @@ class SubItemAccordionWidget extends StatelessWidget {
       final String cleanText = isSubExpanded ? cleanHtmlContent(fullOrExcerpt) : '';
       final bool isDetailLoading = contentController.isEntryDetailLoading(textId);
 
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+      final mutedColor = isDark ? Colors.white70 : Colors.black54;
+
       return AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         margin: const EdgeInsets.symmetric(vertical: 3),
         decoration: BoxDecoration(
-          color: isSubExpanded ? Colors.white : Colors.transparent,
+          color: isSubExpanded
+              ? (isDark ? const Color(0xFF2C2829) : Colors.white)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
           border: isSubExpanded
               ? Border.all(
@@ -719,6 +740,7 @@ class SubItemAccordionWidget extends StatelessWidget {
                       const Gap(8),
                       Expanded(
                         child: _buildHighlightedText(
+                          context,
                           subTitle.isNotEmpty ? subTitle : 'موضوع $index',
                           query,
                           isMain: false,
@@ -755,14 +777,16 @@ class SubItemAccordionWidget extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.05),
+                          color: isDark
+                              ? Colors.white.withAlpha(18)
+                              : Colors.black.withAlpha(13),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           '$index',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
-                            color: Colors.black54,
+                            color: mutedColor,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -771,10 +795,10 @@ class SubItemAccordionWidget extends StatelessWidget {
                       AnimatedRotation(
                         turns: isSubExpanded ? -0.25 : 0.0,
                         duration: const Duration(milliseconds: 180),
-                        child: const Icon(
+                        child: Icon(
                           Icons.keyboard_arrow_left_rounded,
                           size: 20,
-                          color: Colors.black45,
+                          color: isDark ? Colors.white54 : Colors.black45,
                         ),
                       ),
                     ],
@@ -822,12 +846,16 @@ class SubItemAccordionWidget extends StatelessWidget {
                         bottom: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: bgColor == Colors.white
-                            ? Colors.grey.shade50
-                            : bgColor.withOpacity(0.35),
+                        color: isDark
+                            ? Colors.white.withAlpha(10)
+                            : (bgColor == Colors.white
+                                  ? Colors.grey.shade50
+                                  : bgColor.withAlpha(90)),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: Colors.black.withOpacity(0.06),
+                          color: isDark
+                              ? Colors.white.withAlpha(20)
+                              : Colors.black.withAlpha(15),
                         ),
                       ),
                       child: Column(
@@ -858,7 +886,9 @@ class SubItemAccordionWidget extends StatelessWidget {
                                   fontFamily: currentFont,
                                   fontSize: currentFontSize,
                                   height: currentLineHeight,
-                                  color: Colors.black87,
+                                  color: isDark
+                                      ? Colors.white.withAlpha(230)
+                                      : Colors.black87,
                                 ),
                               ),
                             ),
@@ -904,7 +934,7 @@ class SubItemAccordionWidget extends StatelessWidget {
                                   style: TextStyle(fontSize: 12),
                                 ),
                                 style: TextButton.styleFrom(
-                                  foregroundColor: Colors.black54,
+                                  foregroundColor: mutedColor,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 8,
                                   ),
@@ -924,7 +954,7 @@ class SubItemAccordionWidget extends StatelessWidget {
                                   style: TextStyle(fontSize: 12),
                                 ),
                                 style: TextButton.styleFrom(
-                                  foregroundColor: Colors.black54,
+                                  foregroundColor: mutedColor,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 8,
                                   ),
@@ -962,7 +992,7 @@ class SubItemAccordionWidget extends StatelessWidget {
                                   size: 16,
                                   color: hasComment
                                       ? Theme.of(context).colorScheme.onPrimary
-                                      : Colors.black54,
+                                      : mutedColor,
                                 ),
                                 label: Text(
                                   hasComment ? 'معلّق' : 'تعليق',
@@ -972,7 +1002,7 @@ class SubItemAccordionWidget extends StatelessWidget {
                                         ? Theme.of(
                                             context,
                                           ).colorScheme.onPrimary
-                                        : Colors.black54,
+                                        : mutedColor,
                                     fontWeight: hasComment
                                         ? FontWeight.bold
                                         : FontWeight.normal,
@@ -981,7 +1011,7 @@ class SubItemAccordionWidget extends StatelessWidget {
                                 style: TextButton.styleFrom(
                                   foregroundColor: hasComment
                                       ? Theme.of(context).colorScheme.onPrimary
-                                      : Colors.black54,
+                                      : mutedColor,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 8,
                                   ),
@@ -1032,7 +1062,7 @@ class SubItemAccordionWidget extends StatelessWidget {
                                   size: 16,
                                   color: isSaved
                                       ? Theme.of(context).colorScheme.onPrimary
-                                      : Colors.black54,
+                                      : mutedColor,
                                 ),
                                 label: Text(
                                   isSaved ? 'محفوظ' : 'إشارة',
@@ -1042,7 +1072,7 @@ class SubItemAccordionWidget extends StatelessWidget {
                                         ? Theme.of(
                                             context,
                                           ).colorScheme.onPrimary
-                                        : Colors.black54,
+                                        : mutedColor,
                                     fontWeight: isSaved
                                         ? FontWeight.bold
                                         : FontWeight.normal,
@@ -1051,7 +1081,7 @@ class SubItemAccordionWidget extends StatelessWidget {
                                 style: TextButton.styleFrom(
                                   foregroundColor: isSaved
                                       ? Theme.of(context).colorScheme.onPrimary
-                                      : Colors.black54,
+                                      : mutedColor,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 8,
                                   ),
@@ -1258,15 +1288,20 @@ List<TextSpan> _buildHighlightedSpans(
 }
 
 Widget _buildHighlightedText(
+  BuildContext context,
   String text,
   String query, {
   bool isMain = true,
   int? maxLines,
   TextOverflow? overflow,
 }) {
+  final theme = Theme.of(context);
+  final isDark = theme.brightness == Brightness.dark;
   final baseStyle = TextStyle(
     fontSize: isMain ? 14 : 13,
-    color: isMain ? Colors.black : Colors.black87,
+    color: isMain
+        ? theme.colorScheme.onSurface
+        : (isDark ? Colors.white.withAlpha(225) : Colors.black87),
     fontFamily: 'IBMPlexSansArabic',
     fontWeight: isMain ? FontWeight.w600 : FontWeight.normal,
   );

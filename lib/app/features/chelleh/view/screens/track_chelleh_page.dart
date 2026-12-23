@@ -634,7 +634,7 @@ class _TrackChellehPageState extends State<TrackChellehPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'سرّ الأربعين واستدامة الذكر:',
+                  'سرّ الأربعون واستدامة الذكر:',
                   style: TextStyle(
                     fontFamily: 'IBMPlexSansArabic',
                     fontSize: 13,

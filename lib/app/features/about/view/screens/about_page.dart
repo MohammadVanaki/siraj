@@ -5,6 +5,8 @@ import 'package:mawsueat/app/config/get_version.dart';
 import 'package:mawsueat/app/config/launch_url.dart';
 import 'package:mawsueat/app/config/share_app.dart';
 import 'package:mawsueat/app/core/common/constants/api_constants.dart';
+import 'package:mawsueat/app/core/utils/share_helper.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:zoom_tap_animation/zoom_tap_animation.dart';
 
 class AboutPage extends StatelessWidget {
@@ -276,6 +278,11 @@ class AboutPage extends StatelessWidget {
 
               const Gap(20),
 
+              // 5b. QR SHARE CARD (Android & iOS)
+              _buildQrShareCard(context, brandColor, isDark),
+
+              const Gap(20),
+
               // 6. DEVELOPER & COPYRIGHT CARD
               Container(
                 width: double.infinity,
@@ -429,6 +436,229 @@ class AboutPage extends StatelessWidget {
               const Gap(30),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQrShareCard(
+    BuildContext context,
+    Color brandColor,
+    bool isDark,
+  ) {
+    final colorScheme = Theme.of(context).colorScheme;
+    const androidUrl =
+        'https://play.google.com/store/apps/details?id=com.dijlah.alseraj';
+    const iosUrl =
+        'https://apps.apple.com/us/app/السـراج/id6833425251';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF221F20) : Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withAlpha(24)
+              : brandColor.withAlpha(35),
+          width: 1.3,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(isDark ? 60 : 12),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: brandColor.withAlpha(isDark ? 40 : 22),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.qr_code_2_rounded,
+                  color: brandColor,
+                  size: 22,
+                ),
+              ),
+              const Gap(12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'شارك التطبيق مع أصدقائك',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'IBMPlexSansArabic',
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    Text(
+                      'امسح رمز QR لتحميل تطبيق السراج',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontFamily: 'IBMPlexSansArabic',
+                        color: isDark ? Colors.grey[400] : Colors.grey[600],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const Gap(16),
+          Row(
+            children: [
+              Expanded(
+                child: _buildSingleQrTile(
+                  context: context,
+                  title: 'للأندرويد',
+                  subtitle: 'Google Play',
+                  icon: Icons.android_rounded,
+                  url: androidUrl,
+                  brandColor: brandColor,
+                  isDark: isDark,
+                ),
+              ),
+              const Gap(12),
+              Expanded(
+                child: _buildSingleQrTile(
+                  context: context,
+                  title: 'للآيفون',
+                  subtitle: 'App Store',
+                  icon: Icons.apple_rounded,
+                  url: iosUrl,
+                  brandColor: brandColor,
+                  isDark: isDark,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSingleQrTile({
+    required BuildContext context,
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required String url,
+    required Color brandColor,
+    required bool isDark,
+  }) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return ZoomTapAnimation(
+      onTap: () => ShareHelper.shareText(
+        url,
+        subject: 'تطبيق السراج ($subtitle)',
+        context: context,
+      ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        decoration: BoxDecoration(
+          color: isDark
+              ? Colors.white.withAlpha(8)
+              : brandColor.withAlpha(10),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withAlpha(20)
+                : brandColor.withAlpha(28),
+          ),
+        ),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withAlpha(isDark ? 45 : 14),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: QrImageView(
+                data: url,
+                version: QrVersions.auto,
+                size: 112,
+                backgroundColor: Colors.white,
+                eyeStyle: const QrEyeStyle(
+                  eyeShape: QrEyeShape.square,
+                  color: Color(0xFF1A1A1A),
+                ),
+                dataModuleStyle: const QrDataModuleStyle(
+                  dataModuleShape: QrDataModuleShape.square,
+                  color: Color(0xFF1A1A1A),
+                ),
+              ),
+            ),
+            const Gap(10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 16, color: brandColor),
+                const Gap(4),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'IBMPlexSansArabic',
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+              ],
+            ),
+            const Gap(2),
+            Text(
+              subtitle,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontFamily: 'IBMPlexSansArabic',
+                color: isDark ? Colors.grey[400] : Colors.grey[600],
+              ),
+            ),
+            const Gap(6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: brandColor.withAlpha(isDark ? 35 : 20),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.share_rounded, size: 11, color: brandColor),
+                  const Gap(4),
+                  Text(
+                    'مشاركة الرابط',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'IBMPlexSansArabic',
+                      color: brandColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

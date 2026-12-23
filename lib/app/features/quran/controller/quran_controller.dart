@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:mawsueat/app/core/common/constants/constants.dart';
 import '../data/data_sources/juz_constants.dart';
 import '../data/data_sources/surah_constants.dart';
 import '../data/models/juz_model.dart';
+import '../data/models/quran_last_read_model.dart';
 import '../data/models/surah_model.dart';
 import '../data/models/tafsir_source.dart';
 import '../data/repositories/quran_repository.dart';
@@ -41,9 +43,30 @@ class QuranController extends GetxController {
   // تفسیر انتخاب‌شده
   late final Rx<TafsirSource> selectedTafsir;
 
+  // آخرین محل قرائت ذخیره‌شده
+  final Rxn<QuranLastReadModel> lastRead = Rxn<QuranLastReadModel>();
+  VoidCallback? _lastReadUnsub;
+  bool _isDisposed = false;
+
   @override
   void onInit() {
     super.onInit();
+    lastRead.value = QuranLastReadModel.loadFromStorage();
+    _lastReadUnsub = Constants.localStorage.listenKey(
+      QuranLastReadModel.storageKey,
+      (value) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_isDisposed) return;
+          if (value is Map) {
+            lastRead.value = QuranLastReadModel.fromJson(
+              Map<String, dynamic>.from(value),
+            );
+          } else {
+            lastRead.value = null;
+          }
+        });
+      },
+    );
     availableTafsirs.assignAll(
         TafsirSource.defaultTafsirs.where((t) => t.isAvailable));
     selectedTafsir = availableTafsirs.first.obs;
@@ -76,6 +99,8 @@ class QuranController extends GetxController {
 
   @override
   void onClose() {
+    _isDisposed = true;
+    _lastReadUnsub?.call();
     searchController.dispose();
     super.onClose();
   }

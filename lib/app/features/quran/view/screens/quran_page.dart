@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import 'package:zoom_tap_animation/zoom_tap_animation.dart';
 import '../../../../core/common/widgets/custom_app_bar.dart';
 import '../../controller/quran_controller.dart';
+import '../../data/data_sources/surah_constants.dart';
+import '../../data/models/quran_last_read_model.dart';
 import '../widgets/juz_card.dart';
 import '../widgets/juz_surahs_sheet.dart';
 import '../widgets/surah_card.dart';
@@ -93,6 +95,9 @@ class QuranPage extends GetView<QuranController> {
         children: [
           // انتخاب تب بین سوره‌ها و جزء‌ها
           _buildTabSelector(context, colorScheme, isDark),
+
+          // کارت متابعة القراءة (آخرین محل قرائت)
+          _buildLastReadCard(context, colorScheme, isDark),
 
           // نوار جستجو
           Padding(
@@ -201,6 +206,125 @@ class QuranPage extends GetView<QuranController> {
         ],
       ),
     );
+  }
+
+  Widget _buildLastReadCard(
+    BuildContext context,
+    ColorScheme colorScheme,
+    bool isDark,
+  ) {
+    return Obx(() {
+      final last = controller.lastRead.value;
+      if (last == null) return const SizedBox.shrink();
+
+      final String rawName = last.surahName.trim();
+      final String surahTitle =
+          (rawName.startsWith('سُورَة') ||
+                  rawName.startsWith('سورة') ||
+                  rawName == 'القرآن الكريم')
+              ? rawName
+              : 'سورة $rawName';
+
+      final String locationLabel =
+          (last.type == QuranLastReadType.mushaf || last.isMushafView)
+              ? '$surahTitle • صفحة ${last.pageNumber ?? 1}'
+              : '$surahTitle'
+                  '${(last.ayahNumber != null && last.ayahNumber! > 1) ? ' • آية ${last.ayahNumber}' : ''}';
+
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 2),
+        child: ZoomTapAnimation(
+          onTap: () {
+            if (last.type == QuranLastReadType.mushaf) {
+              Get.to(
+                () => MushafPageReaderPage(initialPage: last.pageNumber ?? 1),
+              );
+            } else {
+              final surah = controller.allSurahs.firstWhereOrNull(
+                    (s) => s.number == last.surahNumber,
+                  ) ??
+                  SurahConstants.getByNumber(last.surahNumber);
+              if (surah != null) {
+                Get.to(
+                  () => SurahDetailPage(
+                    surah: surah,
+                    initialTafsir: controller.selectedTafsir.value,
+                    initialAyahNumber: last.ayahNumber,
+                    initialPageNumber: last.pageNumber,
+                    initialScrollOffset: last.scrollOffset,
+                  ),
+                );
+              }
+            }
+          },
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? colorScheme.onPrimary.withAlpha(24)
+                  : colorScheme.onPrimary.withAlpha(14),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: colorScheme.onPrimary.withAlpha(isDark ? 65 : 40),
+                width: 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: colorScheme.onPrimary,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.bookmark_rounded,
+                    size: 18,
+                    color: Colors.white,
+                  ),
+                ),
+                const Gap(12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'متابعة القراءة',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
+                          color: colorScheme.onPrimary,
+                          fontFamily: 'IBMPlexSansArabic',
+                        ),
+                      ),
+                      const Gap(2),
+                      Text(
+                        locationLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: colorScheme.onSurface.withAlpha(210),
+                          fontFamily: 'IBMPlexSansArabic',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Gap(8),
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 13,
+                  color: colorScheme.onPrimary,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    });
   }
 
   Widget _buildTabSelector(BuildContext context, ColorScheme colorScheme, bool isDark) {

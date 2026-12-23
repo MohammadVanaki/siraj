@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:mawsueat/app/core/common/constants/constants.dart';
 import '../data/data_sources/surah_constants.dart';
 import '../data/models/ayah_model.dart';
+import '../data/models/quran_last_read_model.dart';
 import '../data/models/reciter_model.dart';
 import '../data/models/surah_model.dart';
 import '../data/models/tafsir_source.dart';
@@ -58,8 +59,29 @@ class MushafPageReaderController extends GetxController {
       Constants.localStorage.write('quranFontFamily', 'uthman_taha');
     }
     pageController = PageController(initialPage: initialPage - 1);
+    _saveLastRead(initialPage);
     loadPage(initialPage);
     _prefetchNearbyPages(initialPage);
+  }
+
+  void _saveLastRead(int pageNumber) {
+    final verses = pageCache[pageNumber];
+    int surahNumber = 1;
+    String surahName = 'القرآن الكريم';
+    if (verses != null && verses.isNotEmpty) {
+      surahNumber = verses.first.surahNumber;
+      surahName = SurahConstants.getByNumber(surahNumber)?.name ?? surahName;
+    }
+    QuranLastReadModel.saveToStorage(
+      QuranLastReadModel(
+        type: QuranLastReadType.mushaf,
+        surahNumber: surahNumber,
+        surahName: surahName,
+        pageNumber: pageNumber,
+        isMushafView: true,
+        updatedAt: DateTime.now(),
+      ),
+    );
   }
 
   @override
@@ -71,6 +93,7 @@ class MushafPageReaderController extends GetxController {
   void onPageChanged(int index) {
     final pageNumber = index + 1;
     currentPage.value = pageNumber;
+    _saveLastRead(pageNumber);
     loadPage(pageNumber);
     _prefetchNearbyPages(pageNumber);
   }
@@ -86,6 +109,9 @@ class MushafPageReaderController extends GetxController {
 
       final verses = await _repository.getPageVerses(pageNumber);
       pageCache[pageNumber] = verses;
+      if (pageNumber == currentPage.value) {
+        _saveLastRead(pageNumber);
+      }
     } catch (e) {
       pageErrors[pageNumber] = e.toString();
     } finally {
@@ -105,6 +131,7 @@ class MushafPageReaderController extends GetxController {
   void jumpToPage(int pageNumber) {
     if (pageNumber < 1 || pageNumber > totalPages) return;
     currentPage.value = pageNumber;
+    _saveLastRead(pageNumber);
     pageController.jumpToPage(pageNumber - 1);
     loadPage(pageNumber);
   }

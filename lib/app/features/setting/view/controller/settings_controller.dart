@@ -193,6 +193,26 @@ class SettingsController extends GetxController {
     );
   }
 
+  void toggleDarkMode(bool dark) {
+    if (dark) {
+      setTheme(
+        darkColorScheme,
+        isDarkMode: true,
+        themeindex: themeIndex.value,
+      );
+    } else {
+      final int safeIndex = (themeIndex.value >= 0 &&
+              themeIndex.value < themeColorSchemes.length)
+          ? themeIndex.value
+          : 0;
+      setTheme(
+        themeColorSchemes[safeIndex],
+        isDarkMode: false,
+        themeindex: safeIndex,
+      );
+    }
+  }
+
   void setTheme(
     ThemeColorScheme scheme, {
     bool isDarkMode = false,

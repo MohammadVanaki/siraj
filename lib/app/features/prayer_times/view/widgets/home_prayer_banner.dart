@@ -5,7 +5,9 @@ import 'package:get/get.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:mawsueat/app/core/routes/routes.dart';
 import 'package:zoom_tap_animation/zoom_tap_animation.dart';
+import '../../controller/daily_deeds_controller.dart';
 import '../../controller/prayer_times_controller.dart';
+import '../../model/daily_deed_model.dart';
 
 class HomePrayerBanner extends StatelessWidget {
   const HomePrayerBanner({super.key});
@@ -51,6 +53,7 @@ class HomePrayerBanner extends StatelessWidget {
       Get.put(PrayerTimesController());
     }
     final controller = PrayerTimesController.to;
+    final deedsController = DailyDeedsController.to;
 
     return Obx(() {
       final next = controller.nextPrayer.value;
@@ -69,36 +72,36 @@ class HomePrayerBanner extends StatelessWidget {
       final dhikr = dayInfo['dhikr']!;
       final hijriFormatted = '${hijri.hDay} ${hijri.longMonthName} ${hijri.hYear} هـ';
 
-      return ZoomTapAnimation(
-        onTap: () => Get.toNamed(Routes.prayerTimes),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: isDark
-                ? const Color(0xFF1F2428)
-                : colorScheme.onPrimary.withAlpha(16),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: colorScheme.onPrimary.withAlpha(isDark ? 50 : 32),
-              width: 1.2,
-            ),
-            boxShadow: isDark
-                ? []
-                : [
-                    BoxShadow(
-                      color: colorScheme.onPrimary.withAlpha(10),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: isDark
+              ? const Color(0xFF1F2428)
+              : colorScheme.onPrimary.withAlpha(16),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: colorScheme.onPrimary.withAlpha(isDark ? 50 : 32),
+            width: 1.2,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 1. Top Row: Hijri Date & Location Horizon
-              Row(
+          boxShadow: isDark
+              ? []
+              : [
+                  BoxShadow(
+                    color: colorScheme.onPrimary.withAlpha(10),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 1. Top Row: Hijri Date & Location Horizon
+            ZoomTapAnimation(
+              onTap: () => Get.toNamed(Routes.prayerTimes),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
@@ -161,18 +164,18 @@ class HomePrayerBanner extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
 
-              const Gap(8),
+            const Gap(8),
 
-              // 2. Dhikr of the day
+              // 2. Unified Panel: Dhikr of the day + Daily Deeds (أعمال اليوم)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: isDark
                       ? Colors.white.withAlpha(10)
                       : Colors.white,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: isDark
                         ? Colors.white.withAlpha(16)
@@ -180,30 +183,199 @@ class HomePrayerBanner extends StatelessWidget {
                     width: 1,
                   ),
                 ),
-                child: Row(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'ذِكر اليوم: ',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.onPrimary,
-                        fontFamily: 'IBMPlexSansArabic',
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      child: Row(
+                        children: [
+                          Text(
+                            'ذِكر اليوم: ',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: colorScheme.onPrimary,
+                              fontFamily: 'IBMPlexSansArabic',
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              dhikr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: colorScheme.onSurface.withAlpha(220),
+                                fontFamily: 'IBMPlexSansArabic',
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    Expanded(
-                      child: Text(
-                        dhikr,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: colorScheme.onSurface.withAlpha(220),
-                          fontFamily: 'IBMPlexSansArabic',
-                        ),
-                      ),
-                    ),
+                    Obx(() {
+                      final deeds = deedsController.deeds;
+                      final isLoadingDeeds = deedsController.isLoading.value;
+                      final isExpanded = deedsController.isExpanded.value;
+
+                      if (!isLoadingDeeds && deeds.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+
+                      final summaryText = isLoadingDeeds
+                          ? 'جاري تحميل أعمال اليوم...'
+                          : deeds.map((e) => e.title).join(' • ');
+
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Divider(
+                            height: 1,
+                            color: isDark
+                                ? Colors.white.withAlpha(16)
+                                : colorScheme.onPrimary.withAlpha(18),
+                          ),
+                          Material(
+                            color: Colors.transparent,
+                            borderRadius: const BorderRadius.vertical(
+                              bottom: Radius.circular(10),
+                            ),
+                            child: InkWell(
+                              borderRadius: const BorderRadius.vertical(
+                                bottom: Radius.circular(10),
+                              ),
+                              onTap: isLoadingDeeds
+                                  ? null
+                                  : deedsController.toggleExpanded,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Text(
+                                          'أعمال اليوم: ',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                            color: colorScheme.onPrimary,
+                                            fontFamily: 'IBMPlexSansArabic',
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            isExpanded
+                                                ? 'أعمال يوم $dayName'
+                                                : summaryText,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w600,
+                                              color: colorScheme.onSurface
+                                                  .withAlpha(220),
+                                              fontFamily: 'IBMPlexSansArabic',
+                                            ),
+                                          ),
+                                        ),
+                                        if (!isLoadingDeeds) ...[
+                                          const Gap(6),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 1.5,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: colorScheme.onPrimary
+                                                  .withAlpha(isDark ? 35 : 20),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                            ),
+                                            child: Text(
+                                              '${deeds.length}',
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.bold,
+                                                color: colorScheme.onPrimary,
+                                                fontFamily:
+                                                    'IBMPlexSansArabic',
+                                              ),
+                                            ),
+                                          ),
+                                          const Gap(4),
+                                          AnimatedRotation(
+                                            turns: isExpanded ? 0.5 : 0.0,
+                                            duration: const Duration(
+                                              milliseconds: 420,
+                                            ),
+                                            curve: Curves.easeInOutCubic,
+                                            child: Icon(
+                                              Icons.keyboard_arrow_down_rounded,
+                                              size: 16,
+                                              color: colorScheme.onPrimary,
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                    AnimatedSize(
+                                      duration: const Duration(
+                                        milliseconds: 420,
+                                      ),
+                                      curve: Curves.easeInOutCubic,
+                                      alignment: Alignment.topCenter,
+                                      child: isExpanded && !isLoadingDeeds
+                                          ? Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Gap(8),
+                                                Divider(
+                                                  height: 1,
+                                                  color: isDark
+                                                      ? Colors.white.withAlpha(
+                                                          16,
+                                                        )
+                                                      : colorScheme.onPrimary
+                                                          .withAlpha(22),
+                                                ),
+                                                const Gap(8),
+                                                ...List.generate(deeds.length, (
+                                                  index,
+                                                ) {
+                                                  final deed = deeds[index];
+                                                  return _buildDropdownDeedItem(
+                                                    deed: deed,
+                                                    index: index,
+                                                    isLast:
+                                                        index ==
+                                                        deeds.length - 1,
+                                                    colorScheme: colorScheme,
+                                                    isDark: isDark,
+                                                  );
+                                                }),
+                                              ],
+                                            )
+                                          : const SizedBox.shrink(),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    }),
                   ],
                 ),
               ),
@@ -211,7 +383,9 @@ class HomePrayerBanner extends StatelessWidget {
               const Gap(10),
 
               // 3. Bottom Row: Prayer icon, prayer name, countdown, and exact time
-              Row(
+              ZoomTapAnimation(
+                onTap: () => Get.toNamed(Routes.prayerTimes),
+                child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(6.5),
@@ -292,10 +466,80 @@ class HomePrayerBanner extends StatelessWidget {
                   ),
                 ],
               ),
+              ),
             ],
           ),
-        ),
       );
     });
+  }
+
+  Widget _buildDropdownDeedItem({
+    required DailyDeedItem deed,
+    required int index,
+    required bool isLast,
+    required ColorScheme colorScheme,
+    required bool isDark,
+  }) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: isLast ? 2 : 8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: deed.route != null ? () => Get.toNamed(deed.route!) : null,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 18,
+              height: 18,
+              margin: const EdgeInsets.only(top: 1),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colorScheme.onPrimary.withAlpha(isDark ? 45 : 24),
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                '${index + 1}',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onPrimary,
+                  fontFamily: 'IBMPlexSansArabic',
+                ),
+              ),
+            ),
+            const Gap(8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    deed.title,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                      fontFamily: 'IBMPlexSansArabic',
+                    ),
+                  ),
+                  if (deed.description != null &&
+                      deed.description!.isNotEmpty) ...[
+                    const Gap(2),
+                    Text(
+                      deed.description!,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        height: 1.45,
+                        color: isDark ? Colors.grey[400] : Colors.grey[700],
+                        fontFamily: 'IBMPlexSansArabic',
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

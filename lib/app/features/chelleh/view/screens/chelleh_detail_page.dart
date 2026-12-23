@@ -285,7 +285,7 @@ class ChellehDetailPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'سرّ الأربعين:',
+                            'سرّ الأربعون:',
                             style: TextStyle(
                               fontFamily: 'IBMPlexSansArabic',
                               fontSize: 13,

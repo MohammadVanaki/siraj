@@ -66,7 +66,7 @@ class FortyDaysMatrix extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text(
                     effectiveTotalDays == 40
-                        ? 'مسار الأربعين يوماً'
+                        ? 'مسار الأربعون يوماً'
                         : 'مسار العهد ($effectiveTotalDays يوماً)',
                     style: TextStyle(
                       fontFamily: 'IBMPlexSansArabic',

@@ -34,7 +34,7 @@ class HomeFeatureGridItem extends StatelessWidget {
       begin: 1.0,
       end: 0.94,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
         decoration: BoxDecoration(
           color: isDark ? Colors.white.withAlpha(10) : brandColor.withAlpha(8),
           borderRadius: BorderRadius.circular(16),
@@ -51,8 +51,8 @@ class HomeFeatureGridItem extends StatelessWidget {
           children: [
             // Icon container with soft circular ambient backdrop
             Container(
-              width: 82,
-              height: 82,
+              width: 80,
+              height: 80,
               decoration: BoxDecoration(
                 color: isDark
                     ? Colors.white.withAlpha(10)
@@ -70,8 +70,8 @@ class HomeFeatureGridItem extends StatelessWidget {
                 child: isSvg
                     ? SvgPicture.asset(
                         iconPath,
-                        width: 52,
-                        height: 52,
+                        width: 48,
+                        height: 48,
                         colorFilter: ColorFilter.mode(
                           brandColor,
                           BlendMode.srcIn,
@@ -79,31 +79,31 @@ class HomeFeatureGridItem extends StatelessWidget {
                       )
                     : Image.asset(
                         iconPath,
-                        width: 56,
-                        height: 56,
+                        width: 68,
+                        height: 68,
                         fit: BoxFit.contain,
                         filterQuality: FilterQuality.medium,
                         errorBuilder: (context, error, stackTrace) {
                           return Icon(
                             Icons.auto_stories_rounded,
-                            size: 46,
+                            size: 42,
                             color: brandColor,
                           );
                         },
                       ),
               ),
             ),
-            const Gap(4),
+            const Gap(3),
             // Title
             Flexible(
               child: Text(
                 title,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: 10.5,
                   fontWeight: FontWeight.bold,
                   fontFamily: 'IBMPlexSansArabic',
-                  height: 1.15,
+                  height: 1.08,
                   color: colorScheme.onSurface,
                 ),
                 maxLines: 2,

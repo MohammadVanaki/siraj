@@ -1,5 +1,6 @@
 import 'package:mawsueat/app/features/home/view/widgets/ornate_section_divider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
@@ -15,13 +16,28 @@ import 'package:mawsueat/app/features/home/view/controller/bottom_navigation_con
 import 'package:mawsueat/app/features/home/view/widgets/floating_bottom_navigation_bar.dart';
 import 'package:mawsueat/app/features/home/view/widgets/home_banner_slider.dart';
 import 'package:mawsueat/app/features/home/view/widgets/home_chelleh_summary_card.dart';
-import 'package:mawsueat/app/features/home/view/widgets/home_audio_player_card.dart';
+import 'package:mawsueat/app/features/home/view/widgets/home_mini_qibla_widget.dart';
+// import 'package:mawsueat/app/features/home/view/widgets/home_audio_player_card.dart';
 import 'package:mawsueat/app/features/home/view/widgets/home_virtual_ziyarat_widget.dart';
+import 'package:mawsueat/app/features/setting/view/controller/settings_controller.dart';
 import 'package:mawsueat/app/features/setting/view/screens/setting_page.dart';
 import 'package:zoom_tap_animation/zoom_tap_animation.dart';
 
 class HomeDashboardPage extends StatelessWidget {
   HomeDashboardPage({super.key});
+
+  // Add a new theme index here when its complete icon set is available.
+  static const Map<int, ({String directory, String prefix})> _featureIconSets = {
+    0: (directory: 'c1', prefix: 'co-home-'),
+    1: (directory: '02', prefix: 'co-home-c2-'),
+    3: (directory: '03', prefix: 'co-home-c3-'),
+  };
+
+  static String _featureIconPath(int themeIndex, int iconNumber) {
+    final iconSet = _featureIconSets[themeIndex] ?? _featureIconSets[0]!;
+    final number = iconNumber.toString().padLeft(2, '0');
+    return 'assets/icons/${iconSet.directory}/${iconSet.prefix}$number.png';
+  }
 
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
   final BottomNavigationController navigationController = Get.put(
@@ -34,97 +50,125 @@ class HomeDashboardPage extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
-    // List of the 13 defined features with high-resolution icons
+    // List of the 17 defined features with high-resolution icons
     final List<Map<String, dynamic>> featuresList = [
       {
         "title": "القرآن الكريم",
         "subtitle": "المصحف الشريف والتلاوات",
-        "icon": "assets/icons/Quran.png",
+        "icon": 1,
         "onTap": () => Get.toNamed(Routes.quran),
       },
       {
         "title": "موسوعة أهل البيت",
         "subtitle": "سيرة وتراث المعصومين (ع)",
-        "icon": "assets/icons/Ahlul-Bayt-Encyclopedia.png",
+        "icon": 2,
         "onTap": () => Get.toNamed(Routes.mawsueat),
       },
       {
         "title": "المكتبة",
         "subtitle": "المكتبة الإسلامية والكتب",
-        "icon": "assets/icons/Library.png",
+        "icon": 3,
         "onTap": () => Get.toNamed(Routes.library),
       },
       {
         "title": "نهج البلاغة",
         "subtitle": "خطب ورسائل أمير المؤمنين (ع)",
-        "icon": "assets/icons/Nahj-al-Balagha.png",
+        "icon": 4,
         "onTap": () => Get.toNamed(Routes.nahj),
       },
       {
         "title": "مفاتيح الجنان",
         "subtitle": "الأدعية والزيارات والأعمال",
-        "icon": "assets/icons/Mafatih-al-Jinan.png",
+        "icon": 5,
         "onTap": () => Get.toNamed(Routes.mafatihAlJinan),
       },
       {
         "title": "الصحيفة السجادية",
         "subtitle": "أدعية الإمام زين العابدين (ع)",
-        "icon": "assets/icons/Sahifa-Sajjadiyya.png",
+        "icon": 6,
         "onTap": () => Get.toNamed(Routes.sahifaSajjadiyya),
       },
       {
         "title": "الأوقات الشرعية",
         "subtitle": "أوقات الصلاة والأذان",
-        "icon": "assets/icons/Prayer-Times.png",
+        "icon": 7,
         "onTap": () => Get.toNamed(Routes.prayerTimes),
+      },
+      {
+        "title": "صلاتي",
+        "subtitle": "إدارة الصلوات اليومية وقضاء الفوائت",
+        "icon": 8,
+        "onTap": () => Get.toNamed(Routes.salati),
       },
       {
         "title": "اتجاه القبلة",
         "subtitle": "بوصلة تحديد اتجاه القبلة",
-        "icon": "assets/icons/Qibla-Direction.png",
+        "icon": 9,
         "onTap": () => Get.toNamed(Routes.qibla),
       },
       {
         "title": "المسبحة",
         "subtitle": "المسبحة الإلكترونية والأذكار",
-        "icon": "assets/icons/Tasbih.png",
+        "icon": 10,
         "onTap": () => Get.toNamed(Routes.misbaha),
       },
       {
         "title": "المناسبات",
         "subtitle": "التقويم والمناسبات الدينية",
-        "icon": "assets/icons/Occasions.png",
+        "icon": 11,
         "onTap": () => Get.toNamed(Routes.occasions),
       },
       {
         "title": "الاستخارة",
         "subtitle": "الاستخارة بالقرآن الكريم",
-        "icon": "assets/icons/Istikhara.png",
+        "icon": 12,
         "onTap": () => Get.toNamed(Routes.istikhara),
       },
       {
         "title": "الاستفتاءات",
         "subtitle": "الأحكام والفتاوى الشرعية",
-        "icon": "assets/icons/Religious-Rulings.png",
+        "icon": 13,
         "onTap": () => Get.toNamed(Routes.rulings),
       },
       {
-        "title": "الأربعين",
-        "subtitle": "عهد الأربعين وختم الصلوات",
-        "icon": "assets/icons/Arbaeen.png",
+        "title": "الأربعون",
+        "subtitle": "عهد الأربعون وختم الصلوات",
+        "icon": 14,
         "onTap": () => Get.toNamed(Routes.chelleh),
-      },
-      {
-        "title": "معرض الصور",
-        "subtitle": "الصور والخلفيات والمشاهد",
-        "icon": "assets/icons/Gallery.png",
-        "onTap": () => Get.toNamed(Routes.gallery),
       },
       {
         "title": "الأدعية والزيارات",
         "subtitle": "الأدعية المأثورة والزيارات المباركة",
-        "icon": "assets/icons/Duas-and-Ziyarat.png",
+        "icon": 15,
         "onTap": () => Get.toNamed(Routes.duasAndZiyarat),
+      },
+      {
+        "title": "ملاحظاتي",
+        "subtitle": "تدوين الملاحظات والتذكيرات الشخصية",
+        "icon": 16,
+        "onTap": () => Get.toNamed(Routes.notes),
+      },
+      {
+        "title": "الحج والعمرة",
+        "subtitle": "مناسك وأعمال الحج والعمرة",
+        "icon": 17,
+        "onTap": () {
+          final messenger = ScaffoldMessenger.maybeOf(context);
+          messenger?.hideCurrentSnackBar();
+          messenger?.showSnackBar(
+            const SnackBar(
+              content: Text('قسم الحج والعمرة قيد الإعداد، سيتوفر قريباً'),
+              behavior: SnackBarBehavior.floating,
+              duration: Duration(seconds: 2),
+            ),
+          );
+        },
+      },
+      {
+        "title": "معرض الصور",
+        "subtitle": "الصور والخلفيات والمشاهد",
+        "icon": 18,
+        "onTap": () => Get.toNamed(Routes.gallery),
       },
     ];
 
@@ -208,6 +252,12 @@ class HomeDashboardPage extends StatelessWidget {
           );
         }),
         actions: [
+          Obx(() {
+            if (navigationController.selectedIndex.value != 0) {
+              return const SizedBox.shrink();
+            }
+            return const Center(child: HomeMiniQiblaWidget());
+          }),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Theme(
@@ -291,16 +341,32 @@ class HomeDashboardPage extends StatelessWidget {
       bottomNavigationBar: FloatingBottomNavigationBar(
         controller: navigationController,
       ),
-      body: Obx(
-        () => IndexedStack(
-          index: navigationController.selectedIndex.value,
-          children: [
-            // TAB 0: HOME DASHBOARD
-            SafeArea(
-              bottom: false,
-              child: SingleChildScrollView(
-                physics: const ClampingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 115),
+      body: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (notification.metrics.axis != Axis.vertical) return false;
+          if (notification is UserScrollNotification) {
+            if (notification.direction == ScrollDirection.reverse &&
+                notification.metrics.pixels > 24) {
+              navigationController.setCollapsed(true);
+            } else if (notification.direction == ScrollDirection.forward) {
+              navigationController.setCollapsed(false);
+            }
+          } else if (notification is ScrollUpdateNotification &&
+              notification.metrics.pixels <= 12) {
+            navigationController.setCollapsed(false);
+          }
+          return false;
+        },
+        child: Obx(
+          () => IndexedStack(
+            index: navigationController.selectedIndex.value,
+            children: [
+              // TAB 0: HOME DASHBOARD
+              SafeArea(
+                bottom: false,
+                child: SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 155),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -317,15 +383,15 @@ class HomeDashboardPage extends StatelessWidget {
                     // 3. FEATURED BANNER SLIDER (Directly under Prayer Times)
                     const RepaintBoundary(child: HomeBannerSlider()),
 
-                    const Gap(22),
+                    // const Gap(22),
 
-                    // 4. AUDIO PLAYER SECTION (کتیبه و پلیر صوتی تلاوت‌ها)
-                    const OrnateSectionDivider(
-                      title: 'تلاوات وأدعية مختارة',
-                      icon: Icons.music_note_rounded,
-                    ),
-                    const Gap(10),
-                    const RepaintBoundary(child: HomeAudioPlayerCard()),
+                    // // 4. AUDIO PLAYER SECTION (کتیبه و پلیر صوتی تلاوت‌ها)
+                    // const OrnateSectionDivider(
+                    //   title: 'تلاوات وأدعية مختارة',
+                    //   icon: Icons.music_note_rounded,
+                    // ),
+                    // const Gap(10),
+                    // const RepaintBoundary(child: HomeAudioPlayerCard()),
 
                     const Gap(22),
 
@@ -366,16 +432,19 @@ class HomeDashboardPage extends StatelessWidget {
                               crossAxisCount: 3,
                               crossAxisSpacing: 10,
                               mainAxisSpacing: 10,
-                              childAspectRatio: 0.78,
+                              childAspectRatio: 0.94,
                             ),
                         itemBuilder: (context, index) {
                           final item = featuresList[index];
-                          return HomeFeatureGridItem(
+                          return Obx(() => HomeFeatureGridItem(
                             title: item['title'],
                             subtitle: item['subtitle'],
-                            iconPath: item['icon'],
+                            iconPath: _featureIconPath(
+                              SettingsController.instance.themeIndex.value,
+                              item['icon'] as int,
+                            ),
                             onTap: item['onTap'],
-                          );
+                          ));
                         },
                       ),
                     ),
@@ -394,7 +463,7 @@ class HomeDashboardPage extends StatelessWidget {
 
                     // 7. CHELLEH SECTION (کتیبه و عهد الأربعين)
                     OrnateSectionDivider(
-                      title: 'عهد الأربعين (الأربعينيات)',
+                      title: 'عهد الأربعون (الأربعينيات)',
                       icon: Icons.task_alt_rounded,
                       trailing: ZoomTapAnimation(
                         onTap: () => Get.toNamed(Routes.chelleh),
@@ -446,6 +515,7 @@ class HomeDashboardPage extends StatelessWidget {
             // TAB 2: SETTINGS
             SettingPage(isDrawer: false),
           ],
+        ),
         ),
       ),
     );

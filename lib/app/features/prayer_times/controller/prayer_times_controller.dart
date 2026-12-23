@@ -16,6 +16,7 @@ import '../model/prayer_time_item.dart';
 import '../model/prayer_type.dart';
 import '../service/prayer_audio_service.dart';
 import '../service/prayer_calculation_service.dart';
+import '../service/prayer_home_widget_service.dart';
 import '../service/prayer_notification_service.dart';
 
 class PrayerTimesController extends GetxController {
@@ -527,6 +528,13 @@ class PrayerTimesController extends GetxController {
       utcOffsetSeconds: settings.value.utcOffsetSeconds,
     );
     nextPrayer.value = next;
+
+    PrayerHomeWidgetService.updateWidget(
+      cityName: locationCityName.value,
+      hijriDate: hijriDateString.value,
+      todayPrayers: todayPrayers.toList(),
+      nextPrayer: next,
+    );
   }
 
   /// Periodic countdown loop to update UI every second

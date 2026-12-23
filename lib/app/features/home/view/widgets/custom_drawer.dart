@@ -166,6 +166,14 @@ class CustomDrawer extends StatelessWidget {
           Get.toNamed(Routes.duasAndZiyarat);
         },
       },
+      {
+        "title": 'ملاحظاتي',
+        "icon": 'file-edit',
+        "onTap": () {
+          _closeDrawer();
+          Get.toNamed(Routes.notes);
+        },
+      },
     ];
 
     final List<Map<String, dynamic>> extraItems = [

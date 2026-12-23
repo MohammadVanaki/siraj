@@ -5,6 +5,7 @@ import 'package:get_storage/get_storage.dart';
 import '../model/arbaeen_dhikr_model.dart';
 import '../model/chelleh_model.dart';
 import '../service/arbaeen_api_service.dart';
+import '../service/chelleh_home_widget_service.dart';
 import '../service/chelleh_reminder_service.dart';
 
 class ChellehController extends GetxController {
@@ -136,6 +137,7 @@ class ChellehController extends GetxController {
 
     isLoaded.value = true;
     _syncReminder();
+    ChellehHomeWidgetService.updateWidget(chelleh.value);
   }
 
   /// انتخاب یک ذکر برای مشاهده و پیگیری چله ۴۰ روزه
@@ -187,6 +189,7 @@ class ChellehController extends GetxController {
         await _storage.write(_legacyStorageKey, current.toJson());
       }
     }
+    await ChellehHomeWidgetService.updateWidget(current);
   }
 
   /// افزایش شمارنده ورد روزانه با فیدبک لمسی

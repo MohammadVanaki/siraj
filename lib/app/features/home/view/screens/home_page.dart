@@ -49,9 +49,9 @@ class HomePage extends StatelessWidget {
             ),
           ],
         ),
-        titleTextStyle: const TextStyle(
+        titleTextStyle: TextStyle(
           fontSize: 18,
-          color: Colors.black,
+          color: Theme.of(context).colorScheme.onSurface,
           fontFamily: 'IBMPlexSansArabic',
         ),
         elevation: 0,

@@ -67,7 +67,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Get.put(SettingsController());
+    final settingsController = Get.put(SettingsController());
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
       localizationsDelegates: const [
@@ -78,7 +78,9 @@ class MyApp extends StatelessWidget {
       supportedLocales: const [Locale('en'), Locale('ar')],
       locale: const Locale('ar'),
       title: Constants.appTitle,
-      themeMode: ThemeMode.light,
+      themeMode: settingsController.isDarkMode.value
+          ? ThemeMode.dark
+          : ThemeMode.light,
       theme: MyThemes.lightTheme,
       darkTheme: MyThemes.darkTheme,
       defaultTransition: Transition.cupertino,

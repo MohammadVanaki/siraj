@@ -105,7 +105,7 @@ class HomeChellehSummaryCard extends StatelessWidget {
                                       child: Text(
                                         model.title.isNotEmpty
                                             ? model.title
-                                            : 'عهد الأربعين',
+                                            : 'عهد الأربعون',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(

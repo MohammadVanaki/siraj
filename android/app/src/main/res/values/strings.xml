@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prayer_widget_label">أوقات الصلاة - السراج</string>
+    <string name="prayer_widget_description">عرض أوقات الصلاة اليومية، الصلاة القادمة، والتاريخ الهجري</string>
+    <string name="chelleh_widget_label">الأربعون - السراج</string>
+    <string name="chelleh_widget_description">متابعة تقدم عهد الأربعين وورد اليوم</string>
+    <string name="notes_widget_label">ملاحظاتي - السراج</string>
+    <string name="notes_widget_description">عرض أحدث الملاحظات والتذكيرات النشطة</string>
+</resources>

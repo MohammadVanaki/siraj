@@ -16,12 +16,16 @@ class SurahDetailPage extends StatelessWidget {
   final SurahModel surah;
   final TafsirSource initialTafsir;
   final int? initialAyahNumber;
+  final int? initialPageNumber;
+  final double? initialScrollOffset;
 
   const SurahDetailPage({
     super.key,
     required this.surah,
     required this.initialTafsir,
     this.initialAyahNumber,
+    this.initialPageNumber,
+    this.initialScrollOffset,
   });
 
   @override
@@ -35,6 +39,8 @@ class SurahDetailPage extends StatelessWidget {
               surah: surah,
               initialTafsir: initialTafsir,
               initialAyahNumber: initialAyahNumber,
+              initialPageNumber: initialPageNumber,
+              initialScrollOffset: initialScrollOffset,
             ),
             tag: tag,
           );
@@ -198,6 +204,7 @@ class SurahDetailPage extends StatelessWidget {
         final showBismillah = surah.number != 1 && surah.number != 9;
 
         return ListView.builder(
+          controller: controller.cardsScrollController,
           padding: const EdgeInsets.only(top: 8, bottom: 32),
           itemCount: controller.ayahs.length + (showBismillah ? 1 : 0),
           itemBuilder: (context, index) {

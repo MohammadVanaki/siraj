@@ -26,7 +26,8 @@ class SettingPage extends StatelessWidget {
       final isDark = theme.brightness == Brightness.dark;
 
       return Scaffold(
-        backgroundColor: controller.backgroundColor.value,
+        backgroundColor:
+            isDark ? theme.colorScheme.surface : controller.backgroundColor.value,
         appBar: isDrawer
             ? AppBar(
                 title: Text(
@@ -280,6 +281,42 @@ class SettingPage extends StatelessWidget {
             ],
           ),
           const Gap(16),
+          // وضع الإضاءة (نهاري / ليلي)
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? Colors.black.withAlpha(45)
+                  : brandColor.withAlpha(12),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildModeOption(
+                    label: 'الوضع النهاري',
+                    icon: Icons.light_mode_rounded,
+                    isSelected: !controller.isDarkMode.value,
+                    brandColor: brandColor,
+                    isDark: isDark,
+                    onTap: () => controller.toggleDarkMode(false),
+                  ),
+                ),
+                const Gap(6),
+                Expanded(
+                  child: _buildModeOption(
+                    label: 'الوضع الليلي',
+                    icon: Icons.dark_mode_rounded,
+                    isSelected: controller.isDarkMode.value,
+                    brandColor: brandColor,
+                    isDark: isDark,
+                    onTap: () => controller.toggleDarkMode(true),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Gap(12),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             decoration: BoxDecoration(
@@ -292,6 +329,7 @@ class SettingPage extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: controller.themeColorSchemes.map((scheme) {
                 final isSelected =
+                    !controller.isDarkMode.value &&
                     controller.selectedColorScheme.value.primary ==
                         scheme.primary;
                 return _buildThemeColorItem(
@@ -308,6 +346,69 @@ class SettingPage extends StatelessWidget {
     );
   }
 
+  Widget _buildModeOption({
+    required String label,
+    required IconData icon,
+    required bool isSelected,
+    required Color brandColor,
+    required bool isDark,
+    required VoidCallback onTap,
+  }) {
+    return ZoomTapAnimation(
+      begin: 1.0,
+      end: 0.96,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? (isDark ? Colors.white.withAlpha(22) : Colors.white)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isSelected
+                ? brandColor.withAlpha(isDark ? 90 : 50)
+                : Colors.transparent,
+          ),
+          boxShadow: isSelected && !isDark
+              ? [
+                  BoxShadow(
+                    color: brandColor.withAlpha(18),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: isSelected
+                  ? (isDark ? Colors.amber[300] : brandColor)
+                  : (isDark ? Colors.grey[400] : Colors.grey[600]),
+            ),
+            const Gap(6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                fontFamily: 'IBMPlexSansArabic',
+                color: isSelected
+                    ? (isDark ? Colors.white : brandColor)
+                    : (isDark ? Colors.grey[400] : Colors.grey[700]),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// دکمه دایره‌ای زیبا با گرادینت و حاشیه متحرک برای انتخاب رنگ
   Widget _buildThemeColorItem(
     BuildContext context,
@@ -320,7 +421,6 @@ class SettingPage extends StatelessWidget {
       end: 0.94,
       onTap: () {
         if (isSelected) return;
-        controller.isDarkMode.value = false;
         controller.setTheme(
           scheme,
           isDarkMode: false,

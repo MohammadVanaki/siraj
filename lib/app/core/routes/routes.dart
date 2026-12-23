@@ -36,6 +36,10 @@ import 'package:mawsueat/app/features/mafatih_al_jinan/view/screens/mafatih_read
 import 'package:mawsueat/app/features/nahj_al_balagha/binding/nahj_binding.dart';
 import 'package:mawsueat/app/features/nahj_al_balagha/view/screens/nahj_page.dart';
 import 'package:mawsueat/app/features/nahj_al_balagha/view/screens/nahj_reader_page.dart';
+import 'package:mawsueat/app/features/salati/binding/salati_binding.dart';
+import 'package:mawsueat/app/features/salati/view/screens/salati_page.dart';
+import 'package:mawsueat/app/features/notes/binding/notes_binding.dart';
+import 'package:mawsueat/app/features/notes/view/screens/notes_page.dart';
 
 class Routes {
   static const String home = '/';
@@ -68,6 +72,8 @@ class Routes {
   static const String mafatihReader = '/mafatihReader';
   static const String nahj = '/nahj';
   static const String nahjReader = '/nahjReader';
+  static const String salati = '/salati';
+  static const String notes = '/notes';
 
   static final List<GetPage> pages = [
     GetPage(name: splash, page: () => const SplashPage()),
@@ -143,6 +149,16 @@ class Routes {
       name: nahjReader,
       page: () => const NahjReaderPage(),
       binding: NahjBinding(),
+    ),
+    GetPage(
+      name: salati,
+      page: () => const SalatiPage(),
+      binding: SalatiBinding(),
+    ),
+    GetPage(
+      name: notes,
+      page: () => const NotesPage(),
+      binding: NotesBinding(),
     ),
   ];
 }

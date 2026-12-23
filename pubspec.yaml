@@ -1,7 +1,7 @@
 name: mawsueat
 description: "تطبيق السراج"
 publish_to: "none"
-version: 1.0.4+11
+version: 1.0.6+12
 
 environment:
   sdk: ^3.8.0
@@ -47,6 +47,7 @@ dependencies:
   geolocator: ^14.0.2
   permission_handler: ^11.3.1
   hijri: ^3.0.1
+  qr_flutter: ^4.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -69,6 +70,9 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/icons/02/
+    - assets/icons/03/
+    - assets/icons/c1/
     - assets/fonts/
     - assets/fonts/webfonts/
     - assets/svgs/

@@ -7,6 +7,7 @@ import 'package:mawsueat/app/core/utils/share_helper.dart';
 import 'package:mawsueat/app/core/common/constants/constants.dart';
 import '../data/data_sources/surah_constants.dart';
 import '../data/models/ayah_model.dart';
+import '../data/models/quran_last_read_model.dart';
 import '../data/models/reciter_model.dart';
 import '../data/models/surah_model.dart';
 import '../data/models/tafsir_source.dart';
@@ -22,11 +23,15 @@ class SurahDetailController extends GetxController {
   final SurahModel surah;
   final QuranRepository _repository;
   final int? initialAyahNumber;
+  final int? initialPageNumber;
+  final double? initialScrollOffset;
 
   SurahDetailController({
     required this.surah,
     required TafsirSource initialTafsir,
     this.initialAyahNumber,
+    this.initialPageNumber,
+    this.initialScrollOffset,
     QuranRepository? repository,
   }) : _repository =
            repository ??
@@ -94,16 +99,97 @@ class SurahDetailController extends GetxController {
           ? (ayahs.firstWhereOrNull((a) => a.numberInSurah == activePlayingAyah.value)?.page ?? currentMushafPage.value)
           : currentMushafPage.value;
       jumpToMushafPage(targetPage);
+    } else {
+      saveLastRead();
     }
   }
 
   // کلیدهای هر آیه برای هایلایت و اسکرول خودکار
   final Map<int, GlobalKey> _ayahKeys = {};
+  final ScrollController cardsScrollController = ScrollController();
+  Timer? _scrollSaveTimer;
+  int _latestTrackedAyah = 1;
+
   GlobalKey getAyahKey(int ayahNumber) {
     return _ayahKeys.putIfAbsent(ayahNumber, () => GlobalKey());
   }
 
+  void saveLastRead({
+    int? ayahNumber,
+    int? pageNumber,
+    double? scrollOffset,
+  }) {
+    if (ayahNumber != null) {
+      _latestTrackedAyah = ayahNumber;
+    }
+    final bool inMushaf = viewMode.value == QuranViewMode.mushaf;
+    final int effectivePage = pageNumber ?? currentMushafPage.value;
+
+    int resolvedSurahNumber = surah.number;
+    String resolvedSurahName = surah.name;
+    if (inMushaf) {
+      final pageVerses = mushafPagesCache[effectivePage];
+      if (pageVerses != null && pageVerses.isNotEmpty) {
+        final sNum = pageVerses.first.surahNumber;
+        resolvedSurahNumber = sNum;
+        resolvedSurahName =
+            SurahConstants.getByNumber(sNum)?.name ?? resolvedSurahName;
+      }
+    }
+
+    QuranLastReadModel.saveToStorage(
+      QuranLastReadModel(
+        type: QuranLastReadType.surah,
+        surahNumber: resolvedSurahNumber,
+        surahName: resolvedSurahName,
+        ayahNumber: inMushaf ? null : (ayahNumber ?? _latestTrackedAyah),
+        pageNumber: effectivePage,
+        scrollOffset: inMushaf ? null : scrollOffset,
+        isMushafView: inMushaf,
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  void _onCardsScroll() {
+    _scrollSaveTimer?.cancel();
+    _scrollSaveTimer = Timer(const Duration(milliseconds: 350), () {
+      _saveCardsScrollPosition();
+    });
+  }
+
+  void _saveCardsScrollPosition() {
+    if (!cardsScrollController.hasClients) return;
+    final offset = cardsScrollController.offset;
+    final int visibleAyah = _findTopVisibleAyah() ?? _latestTrackedAyah;
+    saveLastRead(
+      ayahNumber: visibleAyah,
+      scrollOffset: offset,
+    );
+  }
+
+  int? _findTopVisibleAyah() {
+    int? bestAyah;
+    double bestDistance = double.infinity;
+
+    for (final entry in _ayahKeys.entries) {
+      final ctx = entry.value.currentContext;
+      if (ctx == null) continue;
+      final renderObj = ctx.findRenderObject();
+      if (renderObj is! RenderBox || !renderObj.hasSize) continue;
+      final dy = renderObj.localToGlobal(Offset.zero).dy;
+      // نزدیک‌ترین آیه به بالای محدوده محتوا
+      final distance = (dy - 100.0).abs();
+      if (dy >= -40 && distance < bestDistance) {
+        bestDistance = distance;
+        bestAyah = entry.key;
+      }
+    }
+    return bestAyah;
+  }
+
   void scrollToAyah(int ayahNumber) {
+    saveLastRead(ayahNumber: ayahNumber);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final key = _ayahKeys[ayahNumber];
       if (key?.currentContext != null) {
@@ -145,9 +231,15 @@ class SurahDetailController extends GetxController {
       quranFontSize.value = savedSize.toDouble();
     }
 
-    final startPage = SurahConstants.getStartPage(surah.number);
+    final startPage = initialPageNumber ?? SurahConstants.getStartPage(surah.number);
     currentMushafPage.value = startPage;
     mushafPageController = PageController(initialPage: startPage - 1);
+    cardsScrollController.addListener(_onCardsScroll);
+    saveLastRead(
+      ayahNumber: initialAyahNumber ?? 1,
+      pageNumber: startPage,
+      scrollOffset: initialScrollOffset,
+    );
     loadMushafPage(startPage);
     _prefetchNearbyMushafPages(startPage);
 
@@ -203,6 +295,12 @@ class SurahDetailController extends GetxController {
 
   @override
   void onClose() {
+    _scrollSaveTimer?.cancel();
+    if (viewMode.value == QuranViewMode.cards &&
+        cardsScrollController.hasClients) {
+      _saveCardsScrollPosition();
+    }
+    cardsScrollController.dispose();
     _playerStateSub?.cancel();
     _playerCompleteSub?.cancel();
     _durationSub?.cancel();
@@ -226,6 +324,10 @@ class SurahDetailController extends GetxController {
       mushafPageErrors.remove(pageNumber);
       final verses = await _repository.getPageVerses(pageNumber);
       mushafPagesCache[pageNumber] = verses;
+      if (pageNumber == currentMushafPage.value &&
+          viewMode.value == QuranViewMode.mushaf) {
+        saveLastRead(pageNumber: pageNumber);
+      }
     } catch (e) {
       mushafPageErrors[pageNumber] = e.toString();
     } finally {
@@ -245,6 +347,7 @@ class SurahDetailController extends GetxController {
   void jumpToMushafPage(int pageNumber) {
     if (pageNumber < 1 || pageNumber > 604) return;
     currentMushafPage.value = pageNumber;
+    saveLastRead(pageNumber: pageNumber);
     if (mushafPageController != null && mushafPageController!.hasClients) {
       final targetIndex = pageNumber - 1;
       if (mushafPageController!.page?.round() != targetIndex) {
@@ -258,6 +361,7 @@ class SurahDetailController extends GetxController {
   void onMushafPageChanged(int index) {
     final pageNumber = index + 1;
     currentMushafPage.value = pageNumber;
+    saveLastRead(pageNumber: pageNumber);
     loadMushafPage(pageNumber);
     _prefetchNearbyMushafPages(pageNumber);
   }
@@ -590,14 +694,33 @@ class SurahDetailController extends GetxController {
       // به‌روزرسانی صفحه مصحف در صورت وجود آیه اولیه یا بارگذاری اولیه
       if (ayahs.isNotEmpty && ayahs.first.page != null) {
         final startPage = ayahs.first.page!;
-        if (currentMushafPage.value != startPage && activePlayingAyah.value == null && initialAyahNumber == null) {
+        if (currentMushafPage.value != startPage &&
+            activePlayingAyah.value == null &&
+            initialAyahNumber == null &&
+            initialPageNumber == null) {
           jumpToMushafPage(startPage);
         }
       }
 
-      if (initialAyahNumber != null) {
+      if (initialScrollOffset != null && initialScrollOffset! > 0) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (cardsScrollController.hasClients) {
+            final maxExtent = cardsScrollController.position.maxScrollExtent;
+            cardsScrollController.jumpTo(
+              initialScrollOffset!.clamp(0.0, maxExtent),
+            );
+          }
+        });
+      } else if (initialAyahNumber != null && initialAyahNumber! > 1) {
         scrollToAyah(initialAyahNumber!);
-        final initialAyah = ayahs.firstWhereOrNull((a) => a.numberInSurah == initialAyahNumber);
+      }
+
+      if (initialPageNumber != null) {
+        jumpToMushafPage(initialPageNumber!);
+      } else if (initialAyahNumber != null) {
+        final initialAyah = ayahs.firstWhereOrNull(
+          (a) => a.numberInSurah == initialAyahNumber,
+        );
         if (initialAyah?.page != null) {
           jumpToMushafPage(initialAyah!.page!);
         }
